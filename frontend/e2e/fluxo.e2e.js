@@ -203,7 +203,7 @@ test.describe('aviso com a animação normal (#35)', () => {
   /* Sem "reduzir movimento": a animação de entrada é a que a maioria das pessoas vê */
   test.use({ reducedMotion: 'no-preference' })
 
-  test('o aviso de sucesso tem contraste desde a entrada e some sozinho', async ({ page }) => {
+  test('o aviso de sucesso tem contraste na entrada e na saída, e some sozinho', async ({ page }) => {
     await registrar(page, 'aviso')
     await page.getByRole('link', { name: 'Ciclos de Pagamentos' }).click()
     await page.getByRole('tab', { name: 'Incluir' }).click()
@@ -228,7 +228,22 @@ test.describe('aviso com a animação normal (#35)', () => {
       await page.waitForTimeout(100)
     }
     expect(avaliadas).toBeGreaterThan(0)
-    /* timeOut de 4 s no messages.jsx, mais a saída */
+
+    /* Saída (#40): o toastr troca a classe para fadeOut depois do timeOut de 4 s do messages.jsx.
+       A animação fica parada no começo da saída enquanto o axe olha, para a prova não depender do relógio */
+    const saindo = page.locator('.redux-toastr .animated.fadeOut')
+    await expect(saindo).toHaveCount(1, { timeout: 8000 })
+    const opacidade = await saindo.evaluate(el => {
+      el.getAnimations().forEach(a => { a.pause(); a.currentTime = 50 })
+      return getComputedStyle(el).opacity
+    })
+    expect(opacidade).toBe('1')
+    const r = await new AxeBuilder({ page }).include('.redux-toastr').withRules(['color-contrast']).analyze()
+    expect(r.violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([])
+    expect(r.passes.some(p => p.id === 'color-contrast' && p.nodes.length > 0)).toBe(true)
+    await saindo.evaluate(el => el.getAnimations().forEach(a => a.play()))
+
+    /* Depois da saída, o aviso sai do DOM */
     await expect(aviso).toHaveCount(0, { timeout: 8000 })
   })
 })
