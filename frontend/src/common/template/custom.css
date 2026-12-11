@@ -56,6 +56,13 @@ div.redux-toastr .toastr { opacity: 1; }
     from { transform: translateX(110%); }
     to { transform: none; }
 }
+/* Saída do aviso: desliza para a direita, também sem transparência, com a mesma duração de .3s (#40).
+   O nome da classe segue "fadeOut" pelo mesmo motivo da entrada */
+.redux-toastr .animated.fadeOut { animation-name: avisoSaiDeslizando; animation-duration: .3s; }
+@keyframes avisoSaiDeslizando {
+    from { transform: none; }
+    to { transform: translateX(110%); }
+}
 /* Com "reduzir movimento" no sistema, os avisos aparecem sem animação de 1 s; 1 ms mantém o animationend que o toastr usa para remover o aviso */
 @media (prefers-reduced-motion: reduce) {
     .redux-toastr .animated { animation-duration: 1ms !important; }
