@@ -1,4 +1,4 @@
-> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim** (o que falta depende do responsável).
+> **Projeto de estudo (N1).** Estado conferido em 21/12/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 9 de 10 aplicáveis atendidos, **Finalizado: não**. Em 21/12/2026, o critério 9 voltou a Parcial: 6 alertas abertos do Dependabot sem decisão (6 de produção; 1 crítico).
 
 ## Estado e próximos passos (ciclo de 18/11/2026)
 
