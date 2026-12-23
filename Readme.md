@@ -1,10 +1,12 @@
 > **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim** (o que falta depende do responsável).
 
-## Estado e próximos passos (ciclo de 18/11/2026)
+## Estado e próximos passos (`main` de 19/11/2026)
 
-Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.onrender.com/health` responderam 404. A decisão de publicar está em [#18](https://github.com/douglasabnovato/my-money-app/issues/18).
+O ciclo de 18/11/2026 está na `main` desde 19/11/2026, pelo PR [#39](https://github.com/douglasabnovato/my-money-app/pull/39) (commit `376e1a9`). O CI da `main` passou no run [44526360453](https://github.com/douglasabnovato/my-money-app/actions/runs/44526360453).
 
-**O que foi feito** (18/11/2026, na branch `feature/2026-11-18` para a sprint `developer/sprint-2026-11-19`)
+Sem link publicado: em 22/12/2026, `my-money-web.onrender.com` e `my-money-api.onrender.com/health` responderam 404 (`curl`). A decisão de publicar está em [#18](https://github.com/douglasabnovato/my-money-app/issues/18).
+
+**O que foi feito** (ciclo de 18/11/2026)
 
 - Lista e painel ignoram a resposta de um pedido antigo ([#25](https://github.com/douglasabnovato/my-money-app/issues/25)).
 - Teste no navegador de alterar e excluir um ciclo, com o contraste dos botões corrigido ([#32](https://github.com/douglasabnovato/my-money-app/issues/32)).
@@ -25,7 +27,7 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 - [#30](https://github.com/douglasabnovato/my-money-app/issues/30) Exigir o check `e2e` no ruleset da `main` (responsável).
 - [#33](https://github.com/douglasabnovato/my-money-app/issues/33) Atualizar React, Redux e jsdom para as versões maiores atuais.
 - [#18](https://github.com/douglasabnovato/my-money-app/issues/18) Decidir a publicação no Render (responsável).
-- Esperam o merge na `main`: [#25](https://github.com/douglasabnovato/my-money-app/issues/25), [#31](https://github.com/douglasabnovato/my-money-app/issues/31), [#32](https://github.com/douglasabnovato/my-money-app/issues/32) e [#35](https://github.com/douglasabnovato/my-money-app/issues/35).
+- [#40](https://github.com/douglasabnovato/my-money-app/issues/40) Manter o contraste dos avisos também na saída.
 
 **Onde está a documentação**
 
@@ -52,7 +54,7 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 
 ## 🌐 Publicação
 
-- Fora do ar desde a conferência de 31/10/2026; para ver o projeto, rode localmente (seção "Inicializar o projeto").
+- Fora do ar desde a conferência de 31/10/2026 (conferido de novo em 22/12/2026; decisão na [#18](https://github.com/douglasabnovato/my-money-app/issues/18)); para ver o projeto, rode localmente (seção "Inicializar o projeto").
 - Passo a passo do deploy: [docs/DEPLOY.md](docs/DEPLOY.md). No plano gratuito a API dorme após 15 min sem acesso e leva cerca de 1 min para acordar.
 
 ## 💻 Tecnologias 🚀
