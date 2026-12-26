@@ -7,13 +7,14 @@ import { init } from "./BillingCycleActions"
 import LabelAdnInput from "../common/form/LabelAdnInput"
 import ItemList from "./ItemList"
 import Summary from "./Summary"
+import { lerValor } from "../common/format"
 
 export const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"]
 
 class BillingCycleForm extends Component { 
 
     calculateSummary(){
-        const toCents = v => Math.round((Number(String(v ?? "").replace(",", ".")) || 0) * 100)
+        const toCents = v => Math.round(lerValor(v) * 100)
         const total = list => (list || []).reduce((t, item) => t + toCents(item && item.value), 0) / 100
         return {
             sumOfCredits: total(this.props.credits),
@@ -22,10 +23,10 @@ class BillingCycleForm extends Component {
     }
 
     render(){
-        const { handleSubmit, readOnly, credits, debts } = this.props
+        const { handleSubmit, submitting, readOnly, credits, debts } = this.props
         const { sumOfCredits, sumOfDebts } = this.calculateSummary()
         return (
-            <form onSubmit={handleSubmit} noValidate>
+            <form onSubmit={submitting ? e => e.preventDefault() : handleSubmit} aria-busy={!!submitting} noValidate>
                 <div className="box-body">
 
                     <Field name="name" readOnly={readOnly}
@@ -58,7 +59,7 @@ class BillingCycleForm extends Component {
                 </div>
                 <div className="box-footer"> 
                     <button type="submit" className={`btn btn-${this.props.submitClass}`}>
-                        {this.props.submitLabel}</button>
+                        {submitting ? "Enviando…" : this.props.submitLabel}</button>
                     <button type="button" className="btn btn-default" onClick={this.props.init}>
                         Cancelar
                     </button>

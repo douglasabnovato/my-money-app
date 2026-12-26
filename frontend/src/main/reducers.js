@@ -17,4 +17,10 @@ const rootReducer = combineReducers({
     auth: AuthReducer
 })
 
-export default rootReducer
+/* Ao sair, só ficam a autenticação e os avisos: os ciclos de uma pessoa não aparecem para a próxima */
+export default (state, action) => {
+    if (state && action.type === 'TOKEN_VALIDATED' && !action.payload) {
+        return rootReducer({ auth: state.auth, toastr: state.toastr }, action)
+    }
+    return rootReducer(state, action)
+}

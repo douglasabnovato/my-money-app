@@ -6,9 +6,11 @@ import { Provider } from 'react-redux'
 import promiseModule from 'redux-promise'
 import multiModule from 'redux-multi'
 import thunkModule from 'redux-thunk'
+import axios from 'axios'
 
 import AuthOrApp from './main/AuthOrApp'
 import reducers from './main/reducers'
+import { vigiarSessao } from './auth/vigiarSessao'
 
 /* Pacotes CommonJS antigos podem chegar como { default: fn } no bundler moderno */
 const asMiddleware = mod => (typeof mod === 'function' ? mod : mod.default)
@@ -16,6 +18,8 @@ const [promise, multi, thunk] = [promiseModule, multiModule, thunkModule].map(as
 
 const composeEnhancers = window.__REDUX_DEVTOOLS_EXTENSION_COMPOSE__ || compose
 const store = createStore(reducers, composeEnhancers(applyMiddleware(multi, thunk, promise)))
+
+vigiarSessao(axios, store)
 
 createRoot(document.getElementById('app')).render(
     <Provider store={store}>
