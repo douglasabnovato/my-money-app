@@ -13,6 +13,13 @@ permissions:
 jobs:
   backend:
     runs-on: ubuntu-latest
+    services:
+      # Banco vazio para o contrato dos repositórios; some no fim do job
+      mongodb:
+        image: mongo:8
+        ports: ["27017:27017"]
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27017
     defaults:
       run:
         working-directory: backend
