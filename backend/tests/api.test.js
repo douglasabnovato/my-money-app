@@ -101,6 +101,22 @@ test("valor com vírgula (formato brasileiro) é aceito e somado em centavos", a
   await request(app).post("/api/billingCycles").set("Authorization", token).send({ ...cycle, debts: [{ name: "x", value: "abc" }] }).expect(400);
   await request(app).post("/api/billingCycles").set("Authorization", token).send({ ...cycle, debts: [{ name: "x", value: "1,500.50" }] }).expect(400);
 });
+test("ponto de milhar sem centavos: 1.500 vale mil e quinhentos, e 1500.5 continua valendo", async () => {
+  const app = build();
+  const token = await signup(app, "milhar@x.com");
+  const credits = [{ name: "Salário", value: "1.500" }, { name: "Bônus", value: "1.234.567" }, { name: "Extra", value: "1500.5" }];
+  const res = await request(app).post("/api/billingCycles").set("Authorization", `Bearer ${token}`).send({ ...cycle, credits }).expect(201);
+  assert.deepEqual(res.body.credits.map((c) => c.value), [1500, 1234567, 1500.5]);
+});
+
+test("corpo ilegível responde 400 e grande demais 413, sem virar erro interno", async () => {
+  const app = build();
+  const ruim = await request(app).post("/oapi/login").set("Content-Type", "application/json").send("{ruim").expect(400);
+  assert.deepEqual(ruim.body, { errors: ["Não foi possível ler os dados enviados."] });
+  const grande = await request(app).post("/oapi/login").send({ email: "a".repeat(110 * 1024) }).expect(413);
+  assert.deepEqual(grande.body, { errors: ["Os dados enviados são grandes demais."] });
+});
+
 test("mensagens de validação em português, com o nome do campo da tela (#23)", async () => {
   const app = build();
   const token = await signup(app, "leo@empresa.test");
