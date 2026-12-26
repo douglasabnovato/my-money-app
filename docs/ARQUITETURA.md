@@ -15,6 +15,8 @@ flowchart LR
 | API | Node 22 (mínimo 20.19), Express 5, Mongoose 9, bcryptjs, jsonwebtoken, zod, helmet |
 | Banco | MongoDB (Atlas M0) |
 
+O Mongoose 9 ainda não rodou num banco de verdade: a primeira prova é o job `backend` do CI, e a conexão com o Atlas só se confirma no deploy (26/12/2026).
+
 ```mermaid
 flowchart TB
   server[src/server.js] --> app[src/app.js]

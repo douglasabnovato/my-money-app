@@ -49,7 +49,8 @@ async function roteiro({ users, cycles }) {
 
 test("contrato dos repositórios: memória", () => roteiro(createMemoryRepositories()));
 
-test("contrato dos repositórios: MongoDB", { skip: URI ? false : "sem TEST_MONGODB_URI" }, async () => {
+test("contrato dos repositórios: MongoDB", { skip: URI || process.env.CI ? false : "sem TEST_MONGODB_URI" }, async () => {
+  assert.ok(URI, "No CI, este teste não pode ser pulado: defina TEST_MONGODB_URI.");
   exigirLocal(URI);
   const { mongoose, User, BillingCycle } = require("../src/models");
   const { createMongoRepositories } = require("../src/repositories/mongo");

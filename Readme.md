@@ -116,7 +116,7 @@ cd frontend && cp .env.example .env   # VITE_API_BASE=http://localhost:3003
 npm install && npm run dev            # :5173
 ```
 
-Testes: `npm test` em `backend/` e `frontend/`. Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
+Testes: `npm test` em `backend/` (16, um deles só com MongoDB) e `frontend/` (21). O Mongoose 9 ainda não rodou num banco de verdade: a primeira prova é o job `backend` do CI, e a conexão com o Atlas só se confirma no deploy (26/12/2026). Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
 
 ```sh
 cd frontend && npx playwright install chromium   # uma vez
