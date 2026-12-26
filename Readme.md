@@ -1,4 +1,4 @@
-> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim** (o que falta depende do responsável).
+> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 9 de 10 aplicáveis atendidos, **Finalizado: não**, por 7 alertas de dependência sem decisão (o que falta depende do responsável).
 
 ## Estado e próximos passos (ciclo de 18/11/2026)
 
