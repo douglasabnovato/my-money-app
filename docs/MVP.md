@@ -3,7 +3,7 @@
 > Revisto em 18/11/2026 (ciclo de 18/11/2026: critério 9 com os alertas pela API depois do merge do PR #36 na `main`; e2e de alterar e excluir, de celular e do aviso com animação). **Nível: N1 (estudo).** Meta: N1. Testado no Windows com Node 24 e no CI com Node 22. Não houve teste com pessoas nem em aparelho real. O app não tem tema escuro próprio (o CSS não tem `prefers-color-scheme`): o axe roda só no tema claro; a variação testada é a largura de celular (375 px).
 
 **Resumo:** 9 de 10 aplicáveis atendidos
-**Finalizado:** não, desde 06/12/2026: o critério 9 voltou a Parcial. Há 7 alertas abertos do Dependabot sem decisão, todos de produção, 1 deles crítico (26/12/2026). O `package-lock.json` da branch de trabalho corrige 4 (`mongoose` e `axios`). Os 3 do `mongodb` (nº 8, 9 e 11) ficam: o Mongoose 8 pede o `mongodb` 6.20, e a saída é o Mongoose 9, decisão do responsável. Antes: sim.
+**Finalizado:** não, desde 06/12/2026: o critério 9 voltou a Parcial. Há 7 alertas abertos do Dependabot sem decisão, todos de produção, 1 deles crítico (26/12/2026). A branch com o Mongoose 9.13.6, o `mongodb` 7.9.1 e o `axios` 1.23.0 corrige os 7. Eles só fecham quando isso chegar à `main`. Antes: sim.
 
 Régua N1: os critérios 5 e 7 são "Não se aplica (N1)" e saem do denominador. Em 16/11/2026 o resumo era 9 de 10: o 9 ficava "Parcial" porque os 4 alertas do Dependabot (Mongoose 8.24.4 da `main`) só fechavam com o merge do PR #36. O responsável mesclou o PR #36 na `main` em 16/11/2026, e os 4 alertas fecharam como corrigidos. Agora: 10 de 10. O que segue com o responsável: exigir o check `e2e` no ruleset (#30) e decidir a publicação (#18). O ciclo de 18/11/2026 está na sprint e espera a revisão do responsável para chegar à `main`.
 

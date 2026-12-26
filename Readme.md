@@ -58,7 +58,7 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 ## 💻 Tecnologias 🚀
 
 Backend (v2)
-- [x] 1. MongoDB + Mongoose 8
+- [x] 1. MongoDB + Mongoose 9
 - [x] 2. Express 5 (rotas explícitas; o node-restful foi removido)
 - [x] 3. JWT (payload mínimo) + bcryptjs
 - [x] 4. zod, helmet, rate limit
@@ -116,7 +116,7 @@ cd frontend && cp .env.example .env   # VITE_API_BASE=http://localhost:3003
 npm install && npm run dev            # :5173
 ```
 
-Testes: `npm test` em `backend/` (11) e `frontend/` (16). Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
+Testes: `npm test` em `backend/` e `frontend/`. Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
 
 ```sh
 cd frontend && npx playwright install chromium   # uma vez

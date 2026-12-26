@@ -12,7 +12,7 @@ flowchart LR
 | Contêiner | Tecnologia |
 |---|---|
 | Front | React 18, Redux + redux-form, React Router 7 (HashRouter), AdminLTE 2 (só CSS), Vite |
-| API | Node 20, Express 5, Mongoose 8, bcryptjs, jsonwebtoken, zod, helmet |
+| API | Node 22 (mínimo 20.19), Express 5, Mongoose 9, bcryptjs, jsonwebtoken, zod, helmet |
 | Banco | MongoDB (Atlas M0) |
 
 ```mermaid
