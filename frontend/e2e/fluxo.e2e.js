@@ -23,6 +23,7 @@ test('cria conta, cadastra um ciclo com valor em reais e vê o painel somar', as
   await semViolacoes(page)
 
   await page.getByRole('button', { name: 'Novo usuário? Registrar aqui!' }).click()
+  await semViolacoes(page) // o cadastro mostra a regra da senha, que o login não tem
   await page.getByLabel('Nome').fill(nome)
   await page.getByLabel('E-mail').fill(email)
   await page.getByLabel('Senha', { exact: true }).fill(senha)

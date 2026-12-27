@@ -42,7 +42,9 @@ button {
 .bg-green, .small-box.bg-green { background-color: #00733e !important; }
 .bg-red, .small-box.bg-red { background-color: #b43a2b !important; }
 .content-header > h1 > small { color: #555; }
-.text-muted { color: #595959; }
+.text-muted, .help-block { color: #595959; }
+/* Mensagem e rótulo de campo com erro: o vermelho do AdminLTE (#dd4b39) fica abaixo de 4,5:1 */
+.form-group.has-error label, .form-group.has-error .help-block { color: #b43a2b; }
 .sidebar-menu .treeview-toggle.btn-link { color: #d2dee4; }
 .main-footer a { color: #1d4f7a; }
 div.redux-toastr .toastr.rrt-success { background-color: #2e7d32; }
