@@ -13,6 +13,8 @@ describe('format', () => {
   it('formata reais em pt-BR', () => {
     expect(formatBRL(3499.5)).toMatch(/R\$\s3\.499,50/)
     expect(formatBRL('abc')).toMatch(/R\$\s0,00/)
+    expect(formatBRL(0.3 - 0.1 - 0.2)).toMatch(/^R\$\s0,00$/)
+    expect(formatBRL(-0.01)).toMatch(/^-R\$\s0,01$/)
   })
 })
 
@@ -39,6 +41,9 @@ describe('consolidado', () => {
   it('avisa quando os débitos passam dos créditos', () => {
     expect(fraseTaxa(consolidar({ credit: 1000, debt: 1500 }))).toMatch(/passam dos créditos em R\$\s500,00/)
     expect(fraseTaxa(consolidar({ credit: 1000, debt: 250 }))).toMatch(/Sobraram 75\s?% dos créditos/)
+  })
+  it('sobra de conta menor que meio centavo não vira débito', () => {
+    expect(fraseTaxa(consolidar({ credit: 0.3, debt: 0.1 + 0.2 }))).toMatch(/Sobraram 0\s?% dos créditos/)
   })
   it('resposta sem dados no resumo não quebra o painel', () => {
     const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: {} })
