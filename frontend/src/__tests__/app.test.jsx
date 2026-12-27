@@ -7,6 +7,7 @@ import { fraseTaxa } from '../Dashboard/Dashboard'
 import dashboardReducer from '../Dashboard/DashboardReducer'
 import billingReducer from '../BillingCycle/BillingCycleReducer'
 import LabelAdnInput from '../common/form/LabelAdnInput'
+import ValueBox from '../common/widget/ValueBox'
 
 describe('format', () => {
   it('formata reais em pt-BR', () => {
@@ -42,6 +43,18 @@ describe('consolidado', () => {
   it('resposta sem dados no resumo não quebra o painel', () => {
     const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: {} })
     expect(state).toEqual({ summary: { credit: 0, debt: 0 }, error: false, loading: false, requestId: 0 })
+  })
+})
+
+describe('ValueBox', () => {
+  it('saldo negativo é lido como "menos", e a tela continua com o sinal', () => {
+    const { container } = render(<ValueBox cols='12 4' color='blue' icon='money' value={formatBRL(-800)} text='Valor Consolidado' />)
+    expect(container.querySelector('.sr-only').textContent).toMatch(/^menos R\$\s800,00$/)
+    expect(container.querySelector('.small-box-valor [aria-hidden="true"]').textContent).toMatch(/^-R\$\s800,00$/)
+  })
+  it('saldo positivo aparece uma vez só', () => {
+    const { container } = render(<ValueBox cols='12 4' color='blue' icon='money' value={formatBRL(800)} text='Valor Consolidado' />)
+    expect(container.querySelector('.small-box-valor').textContent).toMatch(/^R\$\s800,00$/)
   })
 })
 
