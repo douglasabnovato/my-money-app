@@ -34,6 +34,7 @@ async function roteiro({ users, cycles }) {
   assert.equal((await cycles.find(ana._id, setembro._id)).name, "Setembro");
   assert.equal(await cycles.find(bia._id, setembro._id), null);
   assert.equal(await cycles.find(ana._id, "id-invalido"), null);
+  assert.equal(await cycles.find(ana._id, "abcdefghijkl"), null, "12 letras não são um id");
 
   const mudado = json(await cycles.update(ana._id, setembro._id, { ...dados, name: "Setembro revisto" }));
   assert.equal(mudado.name, "Setembro revisto", "a atualização devolve o ciclo já alterado");
