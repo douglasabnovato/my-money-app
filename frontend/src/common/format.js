@@ -19,4 +19,14 @@ export function consolidar(summary) {
     const saldo = credit - debt
     return { credit, debt, saldo, taxa: credit > 0 ? saldo / credit : null }
 }
+
+/* Lê o valor digitado com as mesmas regras da API: 1500.5, "1500,50", "1.500,50" e "1.500" (mil e quinhentos); o resto vale 0 */
+export function lerValor(value) {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : 0
+    const texto = String(value ?? '').trim()
+    if (/^\d{1,3}(\.\d{3})+$/.test(texto)) return Number(texto.replace(/\./g, ''))
+    if (!texto.includes(',')) return Number(texto) || 0
+    if (!/^\d{1,3}(\.\d{3})*,\d+$|^\d+,\d+$/.test(texto)) return 0
+    return Number(texto.replace(/\./g, '').replace(',', '.'))
+}
 /* Fim de format.js */

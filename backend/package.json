@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test",
-    "claim-orphans": "node scripts/claim-orphans.js"
+    "claim-orphans": "node scripts/claim-orphans.js",
+    "valores-suspeitos": "node scripts/listar-valores-suspeitos.js"
   },
   "engines": {
     "node": ">=20"

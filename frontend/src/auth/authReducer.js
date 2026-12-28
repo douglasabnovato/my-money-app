@@ -10,17 +10,22 @@ function readUser() {
     }
 }
 
-const INITIAL_STATE = { user: readUser(), validToken: false }
+const INITIAL_STATE = { user: readUser(), validToken: false, checkFailed: false }
 
 /* Reducer de autenticação */
 export default (state = INITIAL_STATE, action) => {
     switch (action.type) {
         case 'TOKEN_VALIDATED':
             if (action.payload) {
-                return { ...state, validToken: true }
+                return { ...state, validToken: true, checkFailed: false }
             }
             try { localStorage.removeItem(userKey) } catch { /* sem armazenamento */ }
-            return { ...state, validToken: false, user: null }
+            return { ...state, validToken: false, user: null, checkFailed: false }
+        case 'TOKEN_CHECK_STARTED':
+            return { ...state, checkFailed: false }
+        /* Servidor fora do ar não é sessão vencida: o acesso salvo fica */
+        case 'TOKEN_CHECK_FAILED':
+            return { ...state, checkFailed: true }
         case 'USER_FETCHED':
             try { localStorage.setItem(userKey, JSON.stringify(action.payload)) } catch { /* sem armazenamento */ }
             return { ...state, user: action.payload, validToken: true }

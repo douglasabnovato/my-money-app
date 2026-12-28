@@ -1,10 +1,12 @@
 /* Esquemas zod de autenticação e ciclo de pagamento */
 const { z } = require("zod");
 
-/* Aceita o valor como o front envia: número, "1500.5" ou no formato brasileiro "1.500,50" */
+/* Aceita o valor como o front envia: número, "1500.5" ou no formato brasileiro "1.500,50" ou "1.500" */
 function toNumber(v) {
   if (typeof v !== "string") return v;
   const s = v.trim();
+  /* "1.500" é mil e quinhentos para quem digita em reais; dinheiro não tem três casas depois do ponto */
+  if (/^\d{1,3}(\.\d{3})+$/.test(s)) return s.replace(/\./g, "");
   if (!s.includes(",")) return s;
   /* Só o formato brasileiro: "1500,50" ou "1.500,50"; misturas como "1,500.50" ficam inválidas (400) */
   return /^\d{1,3}(\.\d{3})*,\d+$|^\d+,\d+$/.test(s) ? s.replace(/\./g, "").replace(",", ".") : "inválido";

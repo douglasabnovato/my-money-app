@@ -23,18 +23,19 @@ class Auth extends Component {
 
     onSubmit(values) {
         const { login, signup } = this.props
-        this.state.loginMode ? login(values) : signup(values)
+        return this.state.loginMode ? login(values) : signup(values)
     }
 
     render() {
         const { loginMode } = this.state
-        const { handleSubmit } = this.props
+        const { handleSubmit, submitting } = this.props
         return (
             <main className="login-box">
                 <h1 className="login-logo"><b> My</b> Money</h1>
                 <div className="login-box-body">
                     <p className="login-box-msg">Bem vindo!</p>
-                    <form onSubmit={handleSubmit(v => this.onSubmit(v))}>
+                    <form aria-busy={!!submitting}
+                        onSubmit={submitting ? e => e.preventDefault() : handleSubmit(v => this.onSubmit(v))}>
                         <Field component={Input} type="text" name="name" autoComplete="name"
                             placeholder="Nome" icon='user' hide={loginMode} />
                         <Field component={Input} type="email" name="email" autoComplete="email"
@@ -48,7 +49,7 @@ class Auth extends Component {
                             <Grid cols="12 6">
                                 <button type="submit"
                                     className="btn btn-primary btn-block btn-flat">
-                                    {loginMode ? 'Entrar' : 'Registrar'}
+                                    {submitting ? 'Enviando…' : loginMode ? 'Entrar' : 'Registrar'}
                                 </button>
                             </Grid>
                         </Row>

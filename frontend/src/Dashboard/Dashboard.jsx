@@ -40,7 +40,7 @@ export class Dashboard extends Component {
                         <ValueBox cols='12 4' color='blue' icon='money'
                             value={formatBRL(saldo)} text='Valor Consolidado' />
                     </Row> 
-                    <p className='lead' role='status'>{loading ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>
+                    {!error && <p className='lead' role='status'>{loading ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>}
                 </Content> 
             </div>
         )

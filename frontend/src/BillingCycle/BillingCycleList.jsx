@@ -1,7 +1,7 @@
 import React, { Component } from 'react'
 import { bindActionCreators } from 'redux'
 import { connect } from 'react-redux'
-import { getList, showUpdate, showDelete } from './BillingCycleActions'
+import { getList, showUpdate, showDelete, LIST_LIMIT } from './BillingCycleActions'
 import { MONTHS } from './BillingCycleForm'
 
 export class BillingCycleList extends Component {
@@ -36,6 +36,7 @@ export class BillingCycleList extends Component {
                 {loading && <p className='text-muted' role='status'>Carregando ciclos…</p>}
                 {error && <p className='alert alert-warning' role='alert'>Não foi possível carregar os ciclos. Verifique a conexão.</p>}
                 {!loading && !error && list.length === 0 && <p className='text-muted'>Nenhum ciclo cadastrado. Use a aba “Incluir”.</p>}
+                {list.length >= LIST_LIMIT && <p className='text-muted'>Mostrando os {LIST_LIMIT} ciclos mais recentes. O painel soma todos.</p>}
                 <table className='table'>
                     <thead>
                         <tr>

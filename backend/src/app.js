@@ -116,8 +116,12 @@ function createApp({ repos, config }) {
   app.use((req, res) => res.status(404).json({ errors: ["Rota não encontrada."] }));
 
   app.use((err, req, res, next) => {
-    console.error(err);
     if (res.headersSent) return next(err);
+    /* Corpo grande demais ou ilegível é problema do pedido, não do servidor */
+    if (err.status >= 400 && err.status < 500) {
+      return res.status(err.status).json({ errors: [err.status === 413 ? "Os dados enviados são grandes demais." : "Não foi possível ler os dados enviados."] });
+    }
+    console.error(err);
     return res.status(500).json({ errors: ["Erro interno. Tente novamente."] });
   });
 

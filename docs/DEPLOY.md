@@ -82,6 +82,7 @@ Tudo abaixo é do responsável: conta, segredo e serviço. Nenhum valor secreto 
 4. **Database → Connect → Drivers**: copiar a URI e acrescentar `/mymoney` antes do `?`:
    `mongodb+srv://mymoney-app:<senha>@<seu-cluster>.mongodb.net/mymoney?retryWrites=true&w=majority`
 5. Dados antigos: só se você usar um banco que já tem ciclos da versão antiga. Depois de criar a sua conta no app publicado, rode no seu computador, com `backend/.env` apontando para esse banco: `cd backend && npm run claim-orphans -- <seu e-mail>`. Em banco novo, pule.
+6. Valores antigos: antes da correção do ponto de milhar, quem digitava `1.500` (ponto de milhar, sem centavos) tinha R$ 1,50 gravado. A correção vale para o que for digitado daqui em diante; o que já está no banco não muda. Para conferir, com `backend/.env` apontando para o banco: `cd backend && npm run valores-suspeitos -- <seu e-mail>`. O comando só lista; corrija na tela de editar o ciclo.
 
 ### Etapa 2 · Serviços no Render (Blueprint)
 

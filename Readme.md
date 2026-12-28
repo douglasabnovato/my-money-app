@@ -1,4 +1,4 @@
-> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim** (o que falta depende do responsável).
+> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 9 de 10 aplicáveis atendidos, **Finalizado: não**, por 3 alertas do `mongodb` sem decisão (o que falta depende do responsável).
 
 ## Estado e próximos passos (ciclo de 18/11/2026)
 
@@ -21,7 +21,7 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 
 **O que queremos fazer**
 
-- [#29](https://github.com/douglasabnovato/my-money-app/issues/29) Alertas do Dependabot (responsável): ligados; 0 abertos em 18/11/2026. Falta ligar as atualizações automáticas de segurança.
+- [#29](https://github.com/douglasabnovato/my-money-app/issues/29) Alertas do Dependabot (responsável): ligados. Com esta versão na `main`, ficam 3 abertos, todos do `mongodb`, até o Mongoose 9. Falta ligar as atualizações automáticas de segurança.
 - [#30](https://github.com/douglasabnovato/my-money-app/issues/30) Exigir o check `e2e` no ruleset da `main` (responsável).
 - [#33](https://github.com/douglasabnovato/my-money-app/issues/33) Atualizar React, Redux e jsdom para as versões maiores atuais.
 - [#18](https://github.com/douglasabnovato/my-money-app/issues/18) Decidir a publicação no Render (responsável).
@@ -37,9 +37,11 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 	🚧 My Money App 🚧
 </h4>   
 
-<p align="center" style="display: flex; align-items: flex-start; justify-content: center;"> 
-  <img alt="MyMoneyApp-Frontend-Dashboard" title="#MyMoneyApp-Frontend-Dashboard" src="./.github/tela.jpg">
-</p> 
+<p align="center">
+  <img alt="Entrada no computador: os campos E-mail e Senha, o botão Entrar e o link Novo usuário? Registrar aqui!" src="./docs/imagens/tela-computador-2026-12-26.png" width="620">
+  <img alt="A entrada no celular, com os mesmos campos" src="./docs/imagens/tela-celular-2026-12-26.png" width="190">
+</p>
+<p align="center"><sub>Capturas de 26/12/2026, da versão deste README rodando no computador, em 1366 px e 375 px. As telas de dentro estão na seção Layout e são mais antigas.</sub></p>
 
 ## 🧠 O que aprendi
 
