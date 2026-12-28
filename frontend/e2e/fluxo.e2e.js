@@ -215,6 +215,11 @@ test.describe('aviso com a animação normal (#35)', () => {
     await page.getByLabel('Créditos: valor da linha 1').fill('2000')
     await page.getByLabel('Débitos: nome da linha 1').fill('Luz')
     await page.getByLabel('Débitos: valor da linha 1').fill('150')
+    /* A saída dura só .3s: a página para a animação assim que ela começa, para o teste não chegar tarde (#40) */
+    await page.evaluate(() => document.addEventListener('animationstart', e => {
+      if (e.target.matches('.redux-toastr .animated.fadeOut'))
+        e.target.getAnimations().forEach(a => { a.pause(); a.currentTime = 50 })
+    }))
     await page.getByRole('button', { name: 'Incluir', exact: true }).click()
 
     const aviso = page.locator('.redux-toastr .toastr').filter({ hasText: 'Operação realizada com sucesso.' })
@@ -231,14 +236,11 @@ test.describe('aviso com a animação normal (#35)', () => {
     expect(avaliadas).toBeGreaterThan(0)
 
     /* Saída (#40): o toastr troca a classe para fadeOut depois do timeOut de 4 s do messages.jsx.
-       A animação fica parada no começo da saída enquanto o axe olha, para a prova não depender do relógio */
+       A animação está parada no começo da saída enquanto o axe olha */
     const saindo = page.locator('.redux-toastr .animated.fadeOut')
     await expect(saindo).toHaveCount(1, { timeout: 8000 })
-    const opacidade = await saindo.evaluate(el => {
-      el.getAnimations().forEach(a => { a.pause(); a.currentTime = 50 })
-      return getComputedStyle(el).opacity
-    })
-    expect(opacidade).toBe('1')
+    await expect.poll(() => saindo.evaluate(el => el.getAnimations().map(a => a.playState).join())).toBe('paused')
+    expect(await saindo.evaluate(el => getComputedStyle(el).opacity)).toBe('1')
     const r = await new AxeBuilder({ page }).include('.redux-toastr').withRules(['color-contrast']).analyze()
     expect(r.violations.map(v => `${v.id}: ${v.nodes.length}`)).toEqual([])
     expect(r.passes.some(p => p.id === 'color-contrast' && p.nodes.length > 0)).toBe(true)
