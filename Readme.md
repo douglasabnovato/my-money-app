@@ -1,4 +1,4 @@
-> **Projeto de estudo (N1).** Estado conferido em 18/11/2026. Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 9 de 10 aplicáveis atendidos, **Finalizado: não**, por 3 alertas do `mongodb` sem decisão (o que falta depende do responsável).
+> **Projeto de estudo (N1).** Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim**, com esta versão na `main`.
 
 ## Estado e próximos passos (ciclo de 18/11/2026)
 
@@ -25,7 +25,6 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 - [#30](https://github.com/douglasabnovato/my-money-app/issues/30) Exigir o check `e2e` no ruleset da `main` (responsável).
 - [#33](https://github.com/douglasabnovato/my-money-app/issues/33) Atualizar React, Redux e jsdom para as versões maiores atuais.
 - [#18](https://github.com/douglasabnovato/my-money-app/issues/18) Decidir a publicação no Render (responsável).
-- Esperam o merge na `main`: [#25](https://github.com/douglasabnovato/my-money-app/issues/25), [#31](https://github.com/douglasabnovato/my-money-app/issues/31), [#32](https://github.com/douglasabnovato/my-money-app/issues/32) e [#35](https://github.com/douglasabnovato/my-money-app/issues/35).
 
 **Onde está a documentação**
 
@@ -118,11 +117,11 @@ cd frontend && cp .env.example .env   # VITE_API_BASE=http://localhost:3003
 npm install && npm run dev            # :5173
 ```
 
-Testes: `npm test` em `backend/` (16, um deles só com MongoDB) e `frontend/` (21). O Mongoose 9 ainda não rodou num banco de verdade: a primeira prova é o job `backend` do CI, e a conexão com o Atlas só se confirma no deploy (26/12/2026). Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
+Testes: `npm test` em `backend/` (um deles só com MongoDB) e em `frontend/`. O Mongoose 9 ainda não rodou num banco de verdade: a primeira prova é o job `backend` do CI, e a conexão com o Atlas só se confirma no deploy (26/12/2026). Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
 
 ```sh
 cd frontend && npx playwright install chromium   # uma vez
-npm run test:e2e                                 # 6 testes (5 em desktop, 1 em 375 px), com axe e teclado
+npm run test:e2e                                 # desktop e 375 px, com axe e teclado
 ```
 
 Deploy gratuito: `render.yaml` (API + site estático) com MongoDB Atlas M0, passo a passo em [docs/DEPLOY.md](docs/DEPLOY.md). CI: `.github/workflows/ci.yml`, em push e PR para a `main` e `developer/**`, com os jobs `backend`, `frontend`, `e2e` e `auditoria`.
@@ -155,7 +154,7 @@ Backend - API Testando no Insomnia/Postman
 - [x] 6. URL: /api/billingCycles/count, Método: GET, Operação: consultar a quantidade de ciclos
 - [x] 7. URL: /api/billingCycles/summary, Método: GET, Operação: Consultar o sumário de ciclos
 - [x] 8. Tratamento de Errors com mensagens personalizadas
-- [x] 9. backend pm2: rodar:`npm run production`, monitorar:`./node_modules/.bin/pm2 monit`, situação: `./node_modules/.bin/pm2 status`, restartar: `./node_modules/.bin/pm2 update`, deletar: `./node_modules/.bin/pm2 delete my-money-backend`
+- [x] 9. backend em produção: `npm start`
 - [x] autenticação
 
 Frontend - Layout Responsivo
@@ -168,7 +167,7 @@ Frontend - Layout Responsivo
 - [x] 7. Ciclo de vida Redux com middlewares
 - [x] 8. middleware redux mult para o dispatch passar um array
 - [x] 9. warning: mudado connect por createConnection
-- [x] 10. restartar backend com o pm2
+- [x] 10. restartar backend
 - [x] 11. componente creditList
 - [x] 12. Responsividade do menu
 - [x] 13. Navegação com o componente Link do `react-router`, mas decidi manter.
@@ -179,7 +178,7 @@ Frontend - Layout Responsivo
 
 ## 📝 Licença
 
-Este projeto esta sobe a licença MIT.
+Este projeto está sob a licença MIT.
 
 Feito com ❤️ por Douglas A B Novato 👋🏽 [Entre em contato!](https://www.linkedin.com/in/douglasabnovato/)
  
