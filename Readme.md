@@ -79,11 +79,11 @@ Frontend
 ## 🎨 Layout
 
 <p align="center" style="display: flex; align-items: flex-start; justify-content: center;"> 
-  <img alt="MyMoneyApp-Frontend-Dashboard" title="#MyMoneyApp-Frontend-Dashboard" src="./.github/tela.jpg" width="400px"> 
-  <img alt="MyMoneyApp-Frontend-Cadastro" title="#MyMoneyApp-Frontend-Cadastro" src="./.github/tela-3.jpg" width="400px">
-  <img alt="MyMoneyApp-Backend" title="#MyMoneyApp-Backend" src="./.github/tela-1.jpg" width="400px"> 
-  <img alt="MyMoneyApp-Backend-MessageErrors" title="#MyMoneyApp-Backend-MessageErrors" src="./.github/tela-2.jpg" width="400px">   
-  <img alt="MyMoneyApp-Startando" title="#MyMoneyApp-Startando" src="./.github/tela-4.jpg" width="600px"> 
+  <img alt="Dashboard no computador: R$ 10 em créditos, R$ 10 em débitos e R$ 0 de valor consolidado, com o menu à esquerda" title="#MyMoneyApp-Frontend-Dashboard" src="./.github/tela.jpg" width="400px"> 
+  <img alt="Ciclos de Pagamentos no computador: a lista com nome, mês e ano e os botões de editar e excluir" title="#MyMoneyApp-Frontend-Cadastro" src="./.github/tela-3.jpg" width="400px">
+  <img alt="Cliente de API com a atualização de um ciclo de pagamento: os créditos e débitos enviados e a resposta de sucesso em JSON" title="#MyMoneyApp-Backend" src="./.github/tela-1.jpg" width="400px"> 
+  <img alt="Cliente de API com a criação de um ciclo sem o mês: a resposta de erro avisa que o campo é obrigatório" title="#MyMoneyApp-Backend-MessageErrors" src="./.github/tela-2.jpg" width="400px">   
+  <img alt="Quatro terminais no Windows com o banco, o backend, o frontend e o Git em execução" title="#MyMoneyApp-Startando" src="./.github/tela-4.jpg" width="600px"> 
 </p> 
 
 ## 🚀 Desafios 
