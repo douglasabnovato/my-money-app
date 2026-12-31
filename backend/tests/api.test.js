@@ -5,6 +5,7 @@ const request = require("supertest");
 const jwt = require("jsonwebtoken");
 const { createApp } = require("../src/app");
 const { createMemoryRepositories } = require("../src/repositories/memory");
+const { createMongoRepositories } = require("../src/repositories/mongo");
 const { loadConfig } = require("../src/config");
 const { summarize } = require("../src/domain/summary");
 
@@ -54,6 +55,19 @@ test("sem token ou com token inválido a API responde 401", async () => {
   const app = build();
   await request(app).get("/api/billingCycles").expect(401);
   await request(app).get("/api/billingCycles").set("Authorization", "abc").expect(401);
+});
+
+test("id malformado responde 404 antes de consultar o MongoDB", async () => {
+  const app = createApp({ repos: createMongoRepositories(), config: { ...loadConfig({}), authSecret: SECRET } });
+  const token = jwt.sign({ sub: "a".repeat(24) }, SECRET);
+  /* Um id tem 24 dígitos hexadecimais; 12 letras também ficam de fora */
+  for (const id of ["abcdefghijkl", "123456789012", "id-invalido", "g".repeat(24)]) {
+    for (const metodo of ["get", "put", "delete"]) {
+      const res = await request(app)[metodo](`/api/billingCycles/${id}`).set("Authorization", `Bearer ${token}`).send(metodo === "put" ? cycle : undefined);
+      assert.equal(res.status, 404, `${metodo} ${id}`);
+      assert.deepEqual(res.body, { errors: ["Ciclo não encontrado."] });
+    }
+  }
 });
 
 test("CRUD de ciclo e resumo do próprio usuário", async () => {

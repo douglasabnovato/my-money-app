@@ -1,9 +1,12 @@
 /* Formatação monetária em reais (pt-BR) */
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 
+/* Menos de meio centavo vale zero: sem isto, a sobra da conta sairia como "-R$ 0,00" */
+const semSobra = (n) => (Math.abs(n) < 0.005 ? 0 : n)
+
 /* Converte número em "R$ 1.234,56" */
 export function formatBRL(value) {
-    return brl.format(Number(value) || 0)
+    return brl.format(semSobra(Number(value) || 0))
 }
 const pct = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 0 })
 
@@ -16,7 +19,7 @@ export function formatPercent(value) {
 export function consolidar(summary) {
     const credit = Number(summary && summary.credit) || 0
     const debt = Number(summary && summary.debt) || 0
-    const saldo = credit - debt
+    const saldo = semSobra(credit - debt)
     return { credit, debt, saldo, taxa: credit > 0 ? saldo / credit : null }
 }
 

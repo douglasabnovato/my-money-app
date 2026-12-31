@@ -136,7 +136,7 @@ Executado em 06/11/2026, nas branches `feature/2026-11-06` → `developer/sprint
 
 **Arquitetura.** Sem mudança: front React 18 + Redux com Vite; API Express 5 + zod + Mongoose, com repositório em memória (`MONGODB_URI=memory`). O e2e sobe a API em memória e o Vite pelo `webServer` do Playwright, com portas próprias.
 
-**Riscos.** O Dependabot está desligado (API 403); o `npm audit` é a única fonte, e o critério 9 fica "Parcial" (regra em decisão na [engenharia#33](https://github.com/douglasabnovato/engenharia/issues/33)). O app não tem tema escuro próprio: o axe roda só no tema claro. O nome `my-money-api` no Render pode estar ocupado.
+**Riscos.** O Dependabot está desligado (API 403); o `npm audit` é a única fonte, e o critério 9 fica "Parcial" (regra em decisão na [engenharia#33](https://github.com/douglasabnovato/engenharia/issues/33)). O app não tem tema escuro próprio: o axe roda só no tema claro. O nome `my-money-api` no Render é de outro serviço; desde 27/12/2026 o `render.yaml` usa `my-money-ciclos-api`.
 
 **Qualidade.** API `npm test`, front `npm test` e build, e2e `npm run test:e2e` com axe (WCAG A e AA e `heading-order`) e teste de teclado. Auditoria de produção num job à parte.
 

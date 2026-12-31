@@ -7,11 +7,14 @@ import { fraseTaxa } from '../Dashboard/Dashboard'
 import dashboardReducer from '../Dashboard/DashboardReducer'
 import billingReducer from '../BillingCycle/BillingCycleReducer'
 import LabelAdnInput from '../common/form/LabelAdnInput'
+import ValueBox from '../common/widget/ValueBox'
 
 describe('format', () => {
   it('formata reais em pt-BR', () => {
     expect(formatBRL(3499.5)).toMatch(/R\$\s3\.499,50/)
     expect(formatBRL('abc')).toMatch(/R\$\s0,00/)
+    expect(formatBRL(0.3 - 0.1 - 0.2)).toMatch(/^R\$\s0,00$/)
+    expect(formatBRL(-0.01)).toMatch(/^-R\$\s0,01$/)
   })
 })
 
@@ -39,9 +42,24 @@ describe('consolidado', () => {
     expect(fraseTaxa(consolidar({ credit: 1000, debt: 1500 }))).toMatch(/passam dos créditos em R\$\s500,00/)
     expect(fraseTaxa(consolidar({ credit: 1000, debt: 250 }))).toMatch(/Sobraram 75\s?% dos créditos/)
   })
+  it('sobra de conta menor que meio centavo não vira débito', () => {
+    expect(fraseTaxa(consolidar({ credit: 0.3, debt: 0.1 + 0.2 }))).toMatch(/Sobraram 0\s?% dos créditos/)
+  })
   it('resposta sem dados no resumo não quebra o painel', () => {
     const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: {} })
     expect(state).toEqual({ summary: { credit: 0, debt: 0 }, error: false, loading: false, requestId: 0 })
+  })
+})
+
+describe('ValueBox', () => {
+  it('saldo negativo é lido como "menos", e a tela continua com o sinal', () => {
+    const { container } = render(<ValueBox cols='12 4' color='blue' icon='money' value={formatBRL(-800)} text='Valor Consolidado' />)
+    expect(container.querySelector('.sr-only').textContent).toMatch(/^menos R\$\s800,00$/)
+    expect(container.querySelector('.small-box-valor [aria-hidden="true"]').textContent).toMatch(/^-R\$\s800,00$/)
+  })
+  it('saldo positivo aparece uma vez só', () => {
+    const { container } = render(<ValueBox cols='12 4' color='blue' icon='money' value={formatBRL(800)} text='Valor Consolidado' />)
+    expect(container.querySelector('.small-box-valor').textContent).toMatch(/^R\$\s800,00$/)
   })
 })
 

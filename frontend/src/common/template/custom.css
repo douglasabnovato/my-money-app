@@ -42,13 +42,17 @@ button {
 .bg-green, .small-box.bg-green { background-color: #00733e !important; }
 .bg-red, .small-box.bg-red { background-color: #b43a2b !important; }
 .content-header > h1 > small { color: #555; }
-.text-muted { color: #595959; }
+.text-muted, .help-block { color: #595959; }
+/* Mensagem e rótulo de campo com erro: o vermelho do AdminLTE (#dd4b39) fica abaixo de 4,5:1 */
+.form-group.has-error label, .form-group.has-error .help-block { color: #b43a2b; }
 .sidebar-menu .treeview-toggle.btn-link { color: #d2dee4; }
 .main-footer a { color: #1d4f7a; }
 div.redux-toastr .toastr.rrt-success { background-color: #2e7d32; }
 div.redux-toastr .toastr.rrt-error { background-color: #b3261e; }
 /* O toastr usa opacidade .94: sobre fundo claro (no celular) o título caía para 4,23:1. Aviso opaco (#31, #35) */
 div.redux-toastr .toastr { opacity: 1; }
+/* O ✕ de fechar vinha preto com metade da opacidade: 2,1:1 sobre o aviso */
+div.redux-toastr .toastr .close-toastr { color: #fff; opacity: 1; }
 /* Entrada do aviso desliza da direita sem transparência: o contraste do texto vale desde o primeiro quadro (#35).
    O nome da classe segue "fadeIn" porque o react-redux-toastr só aceita os nomes dele; troca-se só a animação */
 .redux-toastr .animated.fadeIn { animation-name: avisoEntraDeslizando; animation-duration: .3s; }

@@ -1,7 +1,8 @@
 # Blueprint do Render (plano gratuito): API + site estático do front, com as URLs cruzadas já fixadas
+# my-money-api é de outro serviço; my-money-ciclos-api e my-money-web estavam livres em 27/12/2026 (x-render-routing: no-server)
 services:
   - type: web
-    name: my-money-api
+    name: my-money-ciclos-api
     runtime: node
     plan: free
     rootDir: backend
@@ -31,4 +32,4 @@ services:
       - key: NODE_VERSION
         value: "22"
       - key: VITE_API_BASE
-        value: https://my-money-api.onrender.com
+        value: https://my-money-ciclos-api.onrender.com

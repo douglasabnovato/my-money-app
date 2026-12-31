@@ -2,7 +2,9 @@
 
 Plano de ação para publicar a API e o front em hospedagem gratuita. Revisto em 16/11/2026: o código já está pronto (`render.yaml`, CI ativo, código antigo removido); faltam só os passos de conta, que são do responsável ([#18](https://github.com/douglasabnovato/my-money-app/issues/18)).
 
-**Estado em 16/11/2026:** `https://my-money-web.onrender.com` responde 404 com `x-render-routing: no-server` (nenhum serviço com esse nome). `https://my-money-api.onrender.com/health` responde 404 com `x-render-origin-server: Render`: o nome pode estar em uso por outro serviço, talvez de outra conta. Se o Render criar a API com outro endereço (ex.: `my-money-api-xxxx`), siga o passo 5 da Etapa 2.
+**Nomes em 27/12/2026:** a API se chama `my-money-ciclos-api`, porque `my-money-api.onrender.com` responde com outro serviço. `my-money-ciclos-api` e `my-money-web` estavam livres (404 com `x-render-routing: no-server`). Um nome livre pode ser ocupado antes da criação; nesse caso, siga o passo 5 da Etapa 2.
+
+**Estado em 16/11/2026:** `https://my-money-web.onrender.com` responde 404 com `x-render-routing: no-server` (nenhum serviço com esse nome). `https://my-money-api.onrender.com/health` responde 404 com `x-render-origin-server: Render`: o nome pode estar em uso por outro serviço, talvez de outra conta. Se o Render criar a API com outro endereço (ex.: `my-money-ciclos-api-xxxx`), siga o passo 5 da Etapa 2.
 
 ## 1. Desafio
 
@@ -39,7 +41,7 @@ Padrão do portfólio: **o cluster M0 atual**, com **um usuário e um banco por 
 | `NODE_VERSION` 20 → `"22"` nos dois serviços | `render.yaml` | O Node 20 saiu de suporte em abril de 2026; o Vite 8 do front também pede Node recente no build |
 | `autoDeployTrigger: commit` nos dois serviços | `render.yaml` | Cada `git push` na `main` publica sozinho |
 | `CORS_ORIGINS` fixado em `https://my-money-web.onrender.com` | `render.yaml` | Menos um valor para digitar; a API só aceita chamadas do front publicado |
-| `VITE_API_BASE` fixado em `https://my-money-api.onrender.com` | `render.yaml` | O front já nasce apontando para a API |
+| `VITE_API_BASE` fixado em `https://my-money-ciclos-api.onrender.com` | `render.yaml` | O front já nasce apontando para a API |
 | `NODE_ENV=production` na API | `render.yaml` | Modo de produção do Express |
 | `AUTH_SECRET` com `generateValue: true` (já existia) | `render.yaml` | O Render gera um segredo novo e aleatório: todos os tokens antigos deixam de valer |
 | CI no Node 22, com `e2e` e `auditoria` | `.github/workflows/ci.yml` | Mesma versão do Render; o fluxo principal é testado no navegador antes do merge |
@@ -88,7 +90,7 @@ Tudo abaixo é do responsável: conta, segredo e serviço. Nenhum valor secreto 
 
 1. Entrar em **dashboard.render.com** com a conta do GitHub e autorizar o repositório `douglasabnovato/my-money-app`.
 2. **New → Blueprint** → escolher `douglasabnovato/my-money-app`, branch `main` → **Connect**.
-3. O Render lista `my-money-api` (Web Service, Free) e `my-money-web` (Static Site). Ele pede um único valor: **`MONGODB_URI`** → colar a URI da Etapa 1. O `AUTH_SECRET` é gerado sozinho (`generateValue`).
+3. O Render lista `my-money-ciclos-api` (Web Service, Free) e `my-money-web` (Static Site). Ele pede um único valor: **`MONGODB_URI`** → colar a URI da Etapa 1. O `AUTH_SECRET` é gerado sozinho (`generateValue`).
 4. **Apply**. Acompanhar **Logs** da API até aparecer `My Money API na porta 10000` (3 a 5 min).
 5. Se o endereço da API ou do site não for o previsto (o Render acrescenta um sufixo quando o nome está em uso):
    - na API → **Environment** → `CORS_ORIGINS` = endereço real do site → **Save Changes**;
@@ -97,7 +99,7 @@ Tudo abaixo é do responsável: conta, segredo e serviço. Nenhum valor secreto 
 
 ### Etapa 3 · Conferir no ar
 
-1. `curl -s https://my-money-api.onrender.com/health` responde `{"status":"ok"}` (ou o endereço real).
+1. `curl -s https://my-money-ciclos-api.onrender.com/health` responde `{"status":"ok"}` (ou o endereço real).
 2. `https://my-money-web.onrender.com` abre a tela de login (se der erro de rede, a API está acordando: aguarde 1 min).
 3. Criar uma conta com dados fictícios (`@empresa.test`), cadastrar um ciclo com um crédito e um débito e ver o painel somar os valores em reais.
 4. Abrir uma janela anônima, criar outra conta e confirmar que o ciclo da primeira não aparece.

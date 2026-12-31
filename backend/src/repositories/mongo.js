@@ -18,7 +18,7 @@ function createMongoRepositories() {
       find: (userId, id) => (isId(id) ? BillingCycle.findOne({ _id: id, userId }).lean() : null),
       create: async (userId, data) => plain(await BillingCycle.create({ ...data, userId })),
       update: (userId, id, data) =>
-        isId(id) ? BillingCycle.findOneAndUpdate({ _id: id, userId }, data, { new: true, runValidators: true }).lean() : null,
+        isId(id) ? BillingCycle.findOneAndUpdate({ _id: id, userId }, data, { returnDocument: "after", runValidators: true }).lean() : null,
       remove: async (userId, id) => (isId(id) ? (await BillingCycle.deleteOne({ _id: id, userId })).deletedCount === 1 : false),
       async summary(userId) {
         const [row] = await BillingCycle.aggregate([
