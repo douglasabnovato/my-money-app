@@ -11,6 +11,11 @@ Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`c
 - Avisos com contraste também na saída ([#40](https://github.com/douglasabnovato/my-money-app/issues/40), PR [#48](https://github.com/douglasabnovato/my-money-app/pull/48)).
 - Alertas do Dependabot: 0 abertos em 31/12/2026 ([#29](https://github.com/douglasabnovato/my-money-app/issues/29), PR [#50](https://github.com/douglasabnovato/my-money-app/pull/50)).
 
+**Em 01/01/2027**
+
+- O painel não mostra mais R$ 0,00 enquanto o resumo não chega nem quando o primeiro pedido falha ([#52](https://github.com/douglasabnovato/my-money-app/issues/52)). O aviso de falha ganhou contraste.
+- A tela de excluir não tem mais os botões de adicionar, duplicar e remover linha, que ali não faziam nada ([#53](https://github.com/douglasabnovato/my-money-app/issues/53)).
+
 **Ciclo de 18/11/2026** (na `main` desde 19/11/2026, pelo PR [#39](https://github.com/douglasabnovato/my-money-app/pull/39))
 
 - Lista e painel ignoram a resposta de um pedido antigo ([#25](https://github.com/douglasabnovato/my-money-app/issues/25)).
@@ -31,6 +36,7 @@ Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`c
 - [#30](https://github.com/douglasabnovato/my-money-app/issues/30) Exigir o check `e2e` no ruleset da `main` (responsável).
 - [#33](https://github.com/douglasabnovato/my-money-app/issues/33) Atualizar React, Redux e jsdom para as versões maiores atuais.
 - [#18](https://github.com/douglasabnovato/my-money-app/issues/18) Decidir a publicação no Render (responsável).
+- Ligar as atualizações automáticas de segurança do Dependabot, hoje desligadas (responsável).
 
 **Onde está a documentação**
 
