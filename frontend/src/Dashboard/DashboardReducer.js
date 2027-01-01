@@ -1,6 +1,7 @@
-/* Resumo do dashboard; erro de rede mantém os valores anteriores e sinaliza a falha; resposta incompleta vira zero */
+/* Resumo do dashboard: null até a primeira resposta, para o painel não mostrar um zero que não veio da API (#52) */
+/* Erro de rede mantém os valores anteriores e sinaliza a falha; resposta incompleta vira zero */
 /* Cada pedido leva um número (meta.requestId): resposta de pedido antigo é ignorada (#25) */
-const INITIAL_STATE = { summary: { credit: 0, debt: 0 }, error: false, loading: false, requestId: 0 }
+const INITIAL_STATE = { summary: null, error: false, loading: false, requestId: 0 }
 
 /* Resposta de um pedido que não é o último: não mexe no estado */
 const isStale = (state, action) =>

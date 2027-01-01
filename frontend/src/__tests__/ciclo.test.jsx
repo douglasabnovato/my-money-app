@@ -1,12 +1,13 @@
 /* Fluxo de cadastro de ciclo na tela (API simulada) e estados de carregamento, vazio e erro */
 import React from 'react'
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, fireEvent, waitFor, cleanup } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { applyMiddleware, createStore } from 'redux'
 import promiseModule from 'redux-promise'
 import multiModule from 'redux-multi'
 import thunkModule from 'redux-thunk'
+import { initialize } from 'redux-form'
 
 vi.mock('axios', () => ({
   default: {
@@ -19,7 +20,7 @@ import axios from 'axios'
 import reducers from '../main/reducers'
 import BillingCycleForm from '../BillingCycle/BillingCycleForm'
 import { BillingCycleList } from '../BillingCycle/BillingCycleList'
-import { Dashboard } from '../Dashboard/Dashboard'
+import PainelLigado, { Dashboard } from '../Dashboard/Dashboard'
 import { create, init } from '../BillingCycle/BillingCycleActions'
 import { getSummary } from '../Dashboard/DashboardActions'
 import dashboardReducer from '../Dashboard/DashboardReducer'
@@ -35,11 +36,18 @@ function criarStore() {
     if (action && action.type) tipos.push(action.type)
     return next(action)
   }
-  const store = createStore(reducers, applyMiddleware(multi, thunk, promise, registro))
+  /* O redux-promise devolve a rejeição a quem despachou; aqui ela é tratada, para não sobrar erro solto no teste */
+  const tratar = () => next => action => {
+    const r = next(action)
+    ;[].concat(r).forEach(x => x && typeof x.catch === 'function' && x.catch(() => {}))
+    return r
+  }
+  const store = createStore(reducers, applyMiddleware(tratar, multi, thunk, promise, registro))
   return { store, tipos }
 }
 
 beforeEach(() => vi.clearAllMocks())
+afterEach(cleanup)
 
 describe('cadastro de ciclo na tela', () => {
   it('preenche nome, mês, ano, um crédito e um débito, mostra o saldo e envia', async () => {
@@ -106,10 +114,86 @@ describe('carregamento, vazio e erro', () => {
   })
 
   it('painel: carregando e depois a frase do resumo', () => {
-    const { rerender } = render(<Dashboard getSummary={() => {}} summary={{ credit: 0, debt: 0 }} loading />)
+    const { rerender } = render(<Dashboard getSummary={() => {}} summary={null} loading />)
     expect(screen.getByRole('status').textContent).toBe('Carregando o resumo…')
     rerender(<Dashboard getSummary={() => {}} summary={{ credit: 1000, debt: 250 }} />)
     expect(screen.getByRole('status').textContent).toMatch(/Sobraram 75\s?% dos créditos/)
+  })
+})
+
+/* Painel e reducer ligados ao store, com a resposta da API na mão do teste */
+describe('valores dos cartões do painel (#52)', () => {
+  const ZERO = /R\$\s0,00/
+  const cartoes = () => [...document.querySelectorAll('.small-box-valor')].map(c => c.textContent)
+  const abrir = store => render(<Provider store={store}><PainelLigado /></Provider>)
+  const falhar = () => axios.get.mockImplementationOnce(() => Promise.reject(new Error('rede')))
+
+  it('antes da primeira resposta: carregando, sem valor em reais', () => {
+    axios.get.mockImplementationOnce(() => new Promise(() => {}))
+    abrir(criarStore().store)
+    expect(cartoes()).toEqual(['Carregando…', 'Carregando…', 'Carregando…'])
+    expect(screen.getByRole('status').textContent).toBe('Carregando o resumo…')
+  })
+
+  it('o primeiro pedido falha: aviso de erro e cartões sem R$ 0,00', async () => {
+    falhar()
+    abrir(criarStore().store)
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Não foi possível atualizar o resumo/)
+    expect(cartoes()).toEqual(['—Valor indisponível', '—Valor indisponível', '—Valor indisponível'])
+  })
+
+  it('uma falha depois mantém os valores anteriores', async () => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: { credit: 4000, debt: 1500.5 } }))
+    const { store } = criarStore()
+    const { unmount } = abrir(store)
+    await waitFor(() => expect(cartoes()[0]).toMatch(/4\.000,00/))
+    const antes = cartoes()
+    unmount()
+    falhar()
+    abrir(store)
+    expect(cartoes()).toEqual(antes)
+    await screen.findByRole('alert')
+    expect(cartoes()).toEqual(antes)
+  })
+
+  it('zero de verdade aparece como R$ 0,00', async () => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: { credit: 0, debt: 0 } }))
+    abrir(criarStore().store)
+    await waitFor(() => cartoes().forEach(c => expect(c).toMatch(ZERO)))
+    expect(screen.getByRole('status').textContent).toBe('Cadastre créditos para ver quanto sobra.')
+  })
+})
+
+describe('botões das linhas (#53)', () => {
+  const nomes = () => screen.queryAllByRole('button', { name: /linha/ }).map(b => b.getAttribute('aria-label'))
+  const abrir = readOnly => {
+    const { store } = criarStore()
+    store.dispatch(init())
+    store.dispatch(initialize('billingCycleForm', { credits: [{ name: 'Salário', value: 10 }], debts: [{ name: 'Aluguel', value: 5 }] }))
+    render(<Provider store={store}><BillingCycleForm onSubmit={() => {}} readOnly={readOnly} submitLabel="Enviar" submitClass="primary" /></Provider>)
+    return () => store.getState().form.billingCycleForm.values.credits
+  }
+
+  it('só leitura: nenhum botão de linha nem a coluna Ações; os dados continuam', () => {
+    abrir(true)
+    expect(nomes()).toEqual([])
+    expect(screen.queryByText('Ações')).toBeNull()
+    expect(screen.getByLabelText('Créditos: nome da linha 1').value).toBe('Salário')
+    expect(screen.getByRole('button', { name: 'Enviar' })).toBeTruthy()
+  })
+
+  it('edição: adicionar, duplicar e remover aparecem e funcionam', () => {
+    const creditos = abrir(false)
+    expect(nomes()).toHaveLength(6)
+    const clicar = nome => fireEvent.click(screen.getAllByRole('button', { name: nome })[0])
+    clicar('Duplicar linha 1')
+    expect(creditos()).toEqual([{ name: 'Salário', value: 10 }, { name: 'Salário', value: 10 }])
+    clicar('Adicionar linha após a 2')
+    expect(creditos()).toHaveLength(3)
+    expect(creditos()[2]).toEqual({})
+    clicar('Remover linha 3')
+    clicar('Remover linha 2')
+    expect(creditos()).toEqual([{ name: 'Salário', value: 10 }])
   })
 })
 /* Fim de ciclo.test.jsx */

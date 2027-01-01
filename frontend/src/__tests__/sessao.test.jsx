@@ -48,7 +48,7 @@ describe('sessão', () => {
     const { auth, billingCycle, dashboard } = store.getState()
     expect(auth.user).toBeNull()
     expect(billingCycle.list).toEqual([])
-    expect(dashboard.summary).toEqual({ credit: 0, debt: 0 })
+    expect(dashboard.summary).toBeNull()
   })
 
   it('servidor fora do ar não apaga o acesso salvo; token recusado apaga', async () => {

@@ -17,6 +17,13 @@ export function fraseTaxa({ taxa, saldo }) {
     return `Sobraram ${formatPercent(taxa)} dos créditos.`
 }
 
+/* Sem resposta ainda, o cartão não mostra valor em reais: diz que carrega ou que não há valor (#52) */
+function valorDoCartao(summary, error, valor) {
+    if (summary) return formatBRL(valor)
+    if (!error) return <span className='carregando'>Carregando…</span>
+    return <><span aria-hidden='true'>—</span><span className='sr-only'>Valor indisponível</span></>
+}
+
 export class Dashboard extends Component {
 
     componentDidMount() {
@@ -24,9 +31,9 @@ export class Dashboard extends Component {
     }
 
     render() {
-        const resumo = consolidar(this.props.summary)
+        const { error, loading, summary } = this.props
+        const resumo = consolidar(summary)
         const { credit, debt, saldo } = resumo
-        const { error, loading } = this.props
         return (
             <div> 
                 <ContentHeader title='Dashboard' small='Versão 1.0' />
@@ -34,13 +41,13 @@ export class Dashboard extends Component {
                     {error && <p className='alert alert-warning' role='alert'>Não foi possível atualizar o resumo. Verifique a conexão.</p>}
                     <Row> 
                         <ValueBox cols='12 4' color='green' icon='bank'
-                            value={formatBRL(credit)} text='Total de Créditos' />
+                            value={valorDoCartao(summary, error, credit)} text='Total de Créditos' />
                         <ValueBox cols='12 4' color='red' icon='credit-card'
-                            value={formatBRL(debt)} text='Total de Débitos' />
+                            value={valorDoCartao(summary, error, debt)} text='Total de Débitos' />
                         <ValueBox cols='12 4' color='blue' icon='money'
-                            value={formatBRL(saldo)} text='Valor Consolidado' />
+                            value={valorDoCartao(summary, error, saldo)} text='Valor Consolidado' />
                     </Row> 
-                    {!error && <p className='lead' role='status'>{loading ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>}
+                    {!error && <p className='lead' role='status'>{loading || !summary ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>}
                 </Content> 
             </div>
         )

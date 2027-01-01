@@ -9,13 +9,11 @@ import If from "../common/operator/If"
 class ItemList extends Component {   
     
     add(index, item = {}){
-         if(!this.props.readOnly){
-             this.props.arrayInsert("billingCycleForm", this.props.field, index, item)
-         }
+        this.props.arrayInsert("billingCycleForm", this.props.field, index, item)
     }
 
     remove(index){
-        if(!this.props.readOnly && this.props.list.length > 1){
+        if(this.props.list.length > 1){
             this.props.arrayRemove("billingCycleForm", this.props.field, index)
         }
    }
@@ -39,7 +37,8 @@ class ItemList extends Component {
                         <option value="AGENDADO">Agendado</option>
                     </Field></td>
                 </If>
-                <td>
+                {/* Só leitura (tela de excluir): sem os botões, que ali não teriam efeito (#53) */}
+                {!this.props.readOnly && <td>
                     <button type="button" className="btn btn-success" aria-label={`Adicionar linha após a ${index + 1}`}
                             onClick={() => this.add(index + 1)}>
                         <i className="fa fa-plus" aria-hidden="true"></i>
@@ -52,7 +51,7 @@ class ItemList extends Component {
                             onClick={() => this.remove(index)}>
                         <i className="fa fa-trash-o" aria-hidden="true"></i>
                     </button>
-                </td>
+                </td>}
             </tr>
         )) 
 
@@ -71,7 +70,7 @@ class ItemList extends Component {
                                 <If test={this.props.showStatus}>
                                     <th>Status</th>
                                 </If>
-                                <th className="table-actions">Ações</th>
+                                {!this.props.readOnly && <th className="table-actions">Ações</th>}
                             </tr>
                         </thead>
                         <tbody>

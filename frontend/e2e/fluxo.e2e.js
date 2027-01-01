@@ -179,6 +179,7 @@ test('altera e exclui um ciclo, e o painel acompanha (#32)', async ({ page }) =>
   await expect(page.getByRole('tab', { name: 'Alterar' })).toHaveAttribute('aria-selected', 'true')
   const debito = page.getByLabel('Débitos: valor da linha 1')
   await expect(debito).toHaveValue('1000')
+  await expect(page.getByRole('button', { name: /linha/ })).toHaveCount(6)
   await semViolacoes(page)
   await debito.fill('2500,25')
   /* O aviso do Incluir precisa sumir antes: com preventDuplicates, o aviso igual do Alterar seria descartado */
@@ -193,11 +194,33 @@ test('altera e exclui um ciclo, e o painel acompanha (#32)', async ({ page }) =>
   await page.getByRole('button', { name: 'Excluir Outubro' }).click()
   await expect(page.getByRole('tab', { name: 'Excluir' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByLabel('Nome', { exact: true })).toHaveAttribute('readonly', '')
+  /* Só leitura: sem os botões de linha, que não teriam efeito (#53) */
+  await expect(page.getByLabel('Débitos: valor da linha 1')).toHaveValue('2500.25')
+  await expect(page.getByRole('button', { name: /linha/ })).toHaveCount(0)
   await semViolacoes(page)
   await page.getByRole('button', { name: 'Excluir', exact: true }).click()
   await expect(page.getByText('Nenhum ciclo cadastrado. Use a aba “Incluir”.')).toBeVisible()
   await expect(page.getByRole('row').filter({ hasText: 'Outubro' })).toHaveCount(0)
   await conferirPainel(page, /R\$\s0,00/, /R\$\s0,00/, /R\$\s0,00/)
+})
+
+test('painel sem resposta não mostra R$ 0,00, nem carregando nem depois da falha (#52)', async ({ page }) => {
+  let falhar
+  const espera = new Promise(r => { falhar = r })
+  await page.route('**/billingCycles/summary', async rota => {
+    await espera
+    await rota.abort()
+  })
+  await registrar(page, 'espera')
+  const valores = page.locator('#conteudo .small-box-valor')
+  await expect(valores).toHaveText(['Carregando…', 'Carregando…', 'Carregando…'])
+  await semViolacoes(page)
+
+  falhar()
+  await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível atualizar o resumo' })).toBeVisible()
+  await expect(valores).toHaveText([/Valor indisponível/, /Valor indisponível/, /Valor indisponível/])
+  await expect(page.locator('#conteudo')).not.toContainText('R$')
+  await semViolacoes(page)
 })
 
 test.describe('aviso com a animação normal (#35)', () => {
