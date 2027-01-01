@@ -1,17 +1,24 @@
-> **Projeto de estudo (N1).** Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim**, com esta versão na `main`.
+> **Projeto de estudo (N1).** Sem publicação no ar: rode localmente (seção "Inicializar o projeto"). Critérios em [docs/MVP.md](docs/MVP.md): 10 de 10 aplicáveis atendidos, **Finalizado: sim**.
 
-## Estado e próximos passos (ciclo de 18/11/2026)
+## Estado e próximos passos (`main` de 31/12/2026)
 
-Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.onrender.com/health` responderam 404. A decisão de publicar está em [#18](https://github.com/douglasabnovato/my-money-app/issues/18).
+Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`curl`). A decisão de publicar está em [#18](https://github.com/douglasabnovato/my-money-app/issues/18).
 
-**O que foi feito** (18/11/2026, na branch `feature/2026-11-18` para a sprint `developer/sprint-2026-11-19`)
+**O que foi feito** (de 28 a 31/12/2026, na `main`; CI verde no [run 53045990948](https://github.com/douglasabnovato/my-money-app/actions/runs/53045990948))
+
+- "1.500" vale mil e quinhentos, a sessão vencida volta para o login, e dá para salvar um ciclo só com débitos (PR [#46](https://github.com/douglasabnovato/my-money-app/pull/46)).
+- Mongoose 9 na API, testado no CI com um MongoDB de verdade, e saldo negativo lido como "menos" pelo leitor de tela (PR [#47](https://github.com/douglasabnovato/my-money-app/pull/47)).
+- Avisos com contraste também na saída ([#40](https://github.com/douglasabnovato/my-money-app/issues/40), PR [#48](https://github.com/douglasabnovato/my-money-app/pull/48)).
+- Alertas do Dependabot: 0 abertos em 31/12/2026 ([#29](https://github.com/douglasabnovato/my-money-app/issues/29), PR [#50](https://github.com/douglasabnovato/my-money-app/pull/50)).
+
+**Ciclo de 18/11/2026** (na `main` desde 19/11/2026, pelo PR [#39](https://github.com/douglasabnovato/my-money-app/pull/39))
 
 - Lista e painel ignoram a resposta de um pedido antigo ([#25](https://github.com/douglasabnovato/my-money-app/issues/25)).
 - Teste no navegador de alterar e excluir um ciclo, com o contraste dos botões corrigido ([#32](https://github.com/douglasabnovato/my-money-app/issues/32)).
 - Teste no navegador em 375 px, com o menu aberto pelo botão; o botão do usuário ganhou nome no celular ([#31](https://github.com/douglasabnovato/my-money-app/issues/31)).
 - Avisos com contraste também durante a entrada ([#35](https://github.com/douglasabnovato/my-money-app/issues/35)).
 
-**Ciclo anterior** (16/11/2026, no PR [#34](https://github.com/douglasabnovato/my-money-app/pull/34) para a sprint `developer/sprint-2026-11-19`; na `main` desde 16/11/2026, pelo PR [#36](https://github.com/douglasabnovato/my-money-app/pull/36))
+**Ciclo de 16/11/2026** (no PR [#34](https://github.com/douglasabnovato/my-money-app/pull/34) para a sprint `developer/sprint-2026-11-19`; na `main` desde 16/11/2026, pelo PR [#36](https://github.com/douglasabnovato/my-money-app/pull/36))
 
 - Teste de ponta a ponta no navegador (Playwright) do fluxo principal: criar conta, cadastrar um ciclo com "1500,50", ver a lista e o painel somar. O axe roda em cada tela, e um teste faz o cadastro só com o teclado. Novos jobs `e2e` e `auditoria` no CI.
 - O e2e achou e o ciclo corrigiu: títulos fora de ordem no painel ([#24](https://github.com/douglasabnovato/my-money-app/issues/24)), abas sem `tablist` e contraste no meio da animação dos avisos.
@@ -21,7 +28,6 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 
 **O que queremos fazer**
 
-- [#29](https://github.com/douglasabnovato/my-money-app/issues/29) Alertas do Dependabot (responsável): ligados. Com esta versão na `main`, nenhum dos 7 abertos em 26/12/2026 sobra. Falta ligar as atualizações automáticas de segurança.
 - [#30](https://github.com/douglasabnovato/my-money-app/issues/30) Exigir o check `e2e` no ruleset da `main` (responsável).
 - [#33](https://github.com/douglasabnovato/my-money-app/issues/33) Atualizar React, Redux e jsdom para as versões maiores atuais.
 - [#18](https://github.com/douglasabnovato/my-money-app/issues/18) Decidir a publicação no Render (responsável).
@@ -53,7 +59,7 @@ Sem link publicado: em 18/11/2026, `my-money-web.onrender.com` e `my-money-api.o
 
 ## 🌐 Publicação
 
-- Fora do ar desde a conferência de 31/10/2026; para ver o projeto, rode localmente (seção "Inicializar o projeto").
+- Fora do ar desde a conferência de 31/10/2026 (conferido de novo em 31/12/2026); para ver o projeto, rode localmente (seção "Inicializar o projeto").
 - Passo a passo do deploy: [docs/DEPLOY.md](docs/DEPLOY.md). No plano gratuito a API dorme após 15 min sem acesso e leva cerca de 1 min para acordar.
 
 ## 💻 Tecnologias 🚀
@@ -117,7 +123,7 @@ cd frontend && cp .env.example .env   # VITE_API_BASE=http://localhost:3003
 npm install && npm run dev            # :5173
 ```
 
-Testes: `npm test` em `backend/` (um deles só com MongoDB) e em `frontend/`. O Mongoose 9 ainda não rodou num banco de verdade: a primeira prova é o job `backend` do CI, e a conexão com o Atlas só se confirma no deploy (26/12/2026). Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
+Testes: `npm test` em `backend/` (um deles só com MongoDB) e em `frontend/`. O Mongoose 9 rodou com um MongoDB de verdade no job `backend` do CI; a conexão com o Atlas só se confirma no deploy (31/12/2026). Em `backend/`, com `TEST_MONGODB_URI=mongodb://127.0.0.1:27017`, o roteiro dos repositórios roda também num MongoDB local; ele usa e apaga o banco `mymoney_teste`. Teste no navegador (sobe sozinho a API em memória na porta 3093 e o front na 5193):
 
 ```sh
 cd frontend && npx playwright install chromium   # uma vez
