@@ -19,7 +19,8 @@ vi.mock('axios', () => ({
 import axios from 'axios'
 import reducers from '../main/reducers'
 import BillingCycleForm from '../BillingCycle/BillingCycleForm'
-import { BillingCycleList } from '../BillingCycle/BillingCycleList'
+import { ItemList } from '../BillingCycle/ItemList'
+import ListaLigada, { BillingCycleList } from '../BillingCycle/BillingCycleList'
 import PainelLigado, { Dashboard } from '../Dashboard/Dashboard'
 import { create, init } from '../BillingCycle/BillingCycleActions'
 import { getSummary } from '../Dashboard/DashboardActions'
@@ -156,11 +157,66 @@ describe('valores dos cartões do painel (#52)', () => {
     expect(cartoes()).toEqual(antes)
   })
 
+  it('resposta sem dados: aviso de falha e cartões sem R$ 0,00 (#56)', async () => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: {} }))
+    abrir(criarStore().store)
+    await screen.findByRole('alert')
+    expect(cartoes()).toEqual(['—Valor indisponível', '—Valor indisponível', '—Valor indisponível'])
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+  })
+
   it('zero de verdade aparece como R$ 0,00', async () => {
     axios.get.mockImplementationOnce(() => Promise.resolve({ data: { credit: 0, debt: 0 } }))
     abrir(criarStore().store)
     await waitFor(() => cartoes().forEach(c => expect(c).toMatch(ZERO)))
     expect(screen.getByRole('status').textContent).toBe('Cadastre créditos para ver quanto sobra.')
+  })
+})
+
+describe('tentar de novo depois da falha (#55)', () => {
+  const botao = () => screen.getByRole('button', { name: 'Tentar de novo' })
+  const telas = [
+    ['painel', { nome: 'Resumo', carregando: 'Carregando o resumo…', ok: { credit: 1000, debt: 250 }, chegou: /Sobraram 75\s?%/, Tela: PainelLigado }],
+    ['lista', { nome: 'Lista de ciclos', carregando: 'Carregando ciclos…', ok: [{ _id: '1', name: 'Casa', month: 11, year: 2026 }], chegou: 'Casa', Tela: ListaLigada }],
+  ]
+  it.each(telas)('%s: falha, falha de novo e dá certo, sem perder o foco', async (_, { nome, carregando, ok, chegou, Tela }) => {
+    let recusar
+    axios.get
+      .mockImplementationOnce(() => Promise.reject(new Error('rede')))
+      .mockImplementationOnce(() => new Promise((_ok, erro) => { recusar = erro }))
+      .mockImplementationOnce(() => Promise.resolve({ data: ok }))
+    render(<Provider store={criarStore().store}><Tela /></Provider>)
+    await screen.findByRole('alert')
+
+    fireEvent.click(botao())
+    expect(screen.getByRole('status').textContent).toBe(carregando)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: nome }))
+
+    recusar(new Error('rede'))
+    await screen.findByRole('alert')
+    expect(document.activeElement).toBe(botao())
+
+    fireEvent.click(botao())
+    await screen.findByText(chegou)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: nome }))
+    expect(axios.get).toHaveBeenCalledTimes(3)
+  })
+
+  it('a nova falha não puxa o foco de quem já foi para outro lugar', async () => {
+    let recusar
+    axios.get
+      .mockImplementationOnce(() => Promise.reject(new Error('rede')))
+      .mockImplementationOnce(() => new Promise((_ok, erro) => { recusar = erro }))
+    render(<><button>Outro lugar</button><Provider store={criarStore().store}><PainelLigado /></Provider></>)
+    await screen.findByRole('alert')
+    fireEvent.click(botao())
+    const outro = screen.getByRole('button', { name: 'Outro lugar' })
+    outro.focus()
+    recusar(new Error('rede'))
+    await screen.findByRole('alert')
+    expect(document.activeElement).toBe(outro)
   })
 })
 
@@ -180,6 +236,20 @@ describe('botões das linhas (#53)', () => {
     expect(screen.queryByText('Ações')).toBeNull()
     expect(screen.getByLabelText('Créditos: nome da linha 1').value).toBe('Salário')
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeTruthy()
+  })
+
+  it('só leitura: as funções também não mexem nas linhas, mesmo sem passar pelo botão', () => {
+    const props = { readOnly: true, field: 'credits', list: [{}, {}], arrayInsert: vi.fn(), arrayRemove: vi.fn() }
+    const travada = new ItemList(props)
+    travada.add(1)
+    travada.remove(0)
+    expect(props.arrayInsert).not.toHaveBeenCalled()
+    expect(props.arrayRemove).not.toHaveBeenCalled()
+    const livre = new ItemList({ ...props, readOnly: false })
+    livre.add(1)
+    livre.remove(0)
+    expect(props.arrayInsert).toHaveBeenCalledTimes(1)
+    expect(props.arrayRemove).toHaveBeenCalledTimes(1)
   })
 
   it('edição: adicionar, duplicar e remover aparecem e funcionam', () => {
