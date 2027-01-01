@@ -1,11 +1,14 @@
 /* Resumo do dashboard: null até a primeira resposta, para o painel não mostrar um zero que não veio da API (#52) */
-/* Erro de rede mantém os valores anteriores e sinaliza a falha; resposta incompleta vira zero */
+/* Erro de rede mantém os valores anteriores e sinaliza a falha; resposta sem credit ou sem debt conta como falha, e não como zero (#56) */
 /* Cada pedido leva um número (meta.requestId): resposta de pedido antigo é ignorada (#25) */
 const INITIAL_STATE = { summary: null, error: false, loading: false, requestId: 0 }
 
 /* Resposta de um pedido que não é o último: não mexe no estado */
 const isStale = (state, action) =>
     Boolean(action.meta && action.meta.requestId) && action.meta.requestId !== state.requestId
+
+/* A API sempre manda os dois números, mesmo sem ciclos */
+const completo = data => Boolean(data) && Number.isFinite(data.credit) && Number.isFinite(data.debt)
 
 /* Reducer do dashboard */
 export default function (state = INITIAL_STATE, action) {
@@ -16,9 +19,9 @@ export default function (state = INITIAL_STATE, action) {
         }
         case 'BILLING_SUMMARY_FETCHED': {
             if (isStale(state, action)) return state
-            if (action.error) return { ...state, error: true, loading: false }
-            const data = (action.payload && action.payload.data) || {}
-            return { ...state, summary: { credit: Number(data.credit) || 0, debt: Number(data.debt) || 0 }, error: false, loading: false }
+            const data = action.payload && action.payload.data
+            if (action.error || !completo(data)) return { ...state, error: true, loading: false }
+            return { ...state, summary: { credit: data.credit, debt: data.debt }, error: false, loading: false }
         }
         default:
             return state

@@ -19,6 +19,7 @@ vi.mock('axios', () => ({
 import axios from 'axios'
 import reducers from '../main/reducers'
 import BillingCycleForm from '../BillingCycle/BillingCycleForm'
+import { ItemList } from '../BillingCycle/ItemList'
 import ListaLigada, { BillingCycleList } from '../BillingCycle/BillingCycleList'
 import PainelLigado, { Dashboard } from '../Dashboard/Dashboard'
 import { create, init } from '../BillingCycle/BillingCycleActions'
@@ -156,6 +157,14 @@ describe('valores dos cartões do painel (#52)', () => {
     expect(cartoes()).toEqual(antes)
   })
 
+  it('resposta sem dados: aviso de falha e cartões sem R$ 0,00 (#56)', async () => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: {} }))
+    abrir(criarStore().store)
+    await screen.findByRole('alert')
+    expect(cartoes()).toEqual(['—Valor indisponível', '—Valor indisponível', '—Valor indisponível'])
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+  })
+
   it('zero de verdade aparece como R$ 0,00', async () => {
     axios.get.mockImplementationOnce(() => Promise.resolve({ data: { credit: 0, debt: 0 } }))
     abrir(criarStore().store)
@@ -227,6 +236,20 @@ describe('botões das linhas (#53)', () => {
     expect(screen.queryByText('Ações')).toBeNull()
     expect(screen.getByLabelText('Créditos: nome da linha 1').value).toBe('Salário')
     expect(screen.getByRole('button', { name: 'Enviar' })).toBeTruthy()
+  })
+
+  it('só leitura: as funções também não mexem nas linhas, mesmo sem passar pelo botão', () => {
+    const props = { readOnly: true, field: 'credits', list: [{}, {}], arrayInsert: vi.fn(), arrayRemove: vi.fn() }
+    const travada = new ItemList(props)
+    travada.add(1)
+    travada.remove(0)
+    expect(props.arrayInsert).not.toHaveBeenCalled()
+    expect(props.arrayRemove).not.toHaveBeenCalled()
+    const livre = new ItemList({ ...props, readOnly: false })
+    livre.add(1)
+    livre.remove(0)
+    expect(props.arrayInsert).toHaveBeenCalledTimes(1)
+    expect(props.arrayRemove).toHaveBeenCalledTimes(1)
   })
 
   it('edição: adicionar, duplicar e remover aparecem e funcionam', () => {

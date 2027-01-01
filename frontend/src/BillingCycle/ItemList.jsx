@@ -6,13 +6,17 @@ import Grid from "../common/layout/Grid"
 import Input from "../common/form/Input"
 import If from "../common/operator/If"
 
-class ItemList extends Component {   
+/* Exportada sem o store para o teste da trava de só leitura */
+export class ItemList extends Component {   
     
+    /* Só leitura: nada muda, mesmo que alguém chame a função sem o botão (#53) */
     add(index, item = {}){
+        if(this.props.readOnly) return
         this.props.arrayInsert("billingCycleForm", this.props.field, index, item)
     }
 
     remove(index){
+        if(this.props.readOnly) return
         if(this.props.list.length > 1){
             this.props.arrayRemove("billingCycleForm", this.props.field, index)
         }

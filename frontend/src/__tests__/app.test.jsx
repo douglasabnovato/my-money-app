@@ -45,8 +45,17 @@ describe('consolidado', () => {
   it('sobra de conta menor que meio centavo não vira débito', () => {
     expect(fraseTaxa(consolidar({ credit: 0.3, debt: 0.1 + 0.2 }))).toMatch(/Sobraram 0\s?% dos créditos/)
   })
-  it('resposta sem dados no resumo não quebra o painel', () => {
-    const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: {} })
+  it.each([
+    ['sem corpo', undefined], ['nula', null], ['vazia', {}], ['uma página no lugar dos dados', '<!doctype html>'],
+    ['só com credit', { credit: 10 }], ['só com debt', { debt: 10 }], ['com debt nulo', { credit: 10, debt: null }],
+  ])('resposta %s conta como falha e mantém o resumo anterior (#56)', (_, data) => {
+    const chegou = { type: 'BILLING_SUMMARY_FETCHED', payload: { data } }
+    expect(dashboardReducer(undefined, chegou)).toEqual({ summary: null, error: true, loading: false, requestId: 0 })
+    const antes = { summary: { credit: 4000, debt: 1500.5 }, error: false, loading: true, requestId: 0 }
+    expect(dashboardReducer(antes, chegou)).toEqual({ ...antes, error: true, loading: false })
+  })
+  it('zero que vem da API continua valendo zero (#56)', () => {
+    const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: { data: { credit: 0, debt: 0, balance: 0 } } })
     expect(state).toEqual({ summary: { credit: 0, debt: 0 }, error: false, loading: false, requestId: 0 })
   })
 })
