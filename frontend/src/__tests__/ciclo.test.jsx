@@ -19,7 +19,7 @@ vi.mock('axios', () => ({
 import axios from 'axios'
 import reducers from '../main/reducers'
 import BillingCycleForm from '../BillingCycle/BillingCycleForm'
-import { BillingCycleList } from '../BillingCycle/BillingCycleList'
+import ListaLigada, { BillingCycleList } from '../BillingCycle/BillingCycleList'
 import PainelLigado, { Dashboard } from '../Dashboard/Dashboard'
 import { create, init } from '../BillingCycle/BillingCycleActions'
 import { getSummary } from '../Dashboard/DashboardActions'
@@ -161,6 +161,53 @@ describe('valores dos cartões do painel (#52)', () => {
     abrir(criarStore().store)
     await waitFor(() => cartoes().forEach(c => expect(c).toMatch(ZERO)))
     expect(screen.getByRole('status').textContent).toBe('Cadastre créditos para ver quanto sobra.')
+  })
+})
+
+describe('tentar de novo depois da falha (#55)', () => {
+  const botao = () => screen.getByRole('button', { name: 'Tentar de novo' })
+  const telas = [
+    ['painel', { nome: 'Resumo', carregando: 'Carregando o resumo…', ok: { credit: 1000, debt: 250 }, chegou: /Sobraram 75\s?%/, Tela: PainelLigado }],
+    ['lista', { nome: 'Lista de ciclos', carregando: 'Carregando ciclos…', ok: [{ _id: '1', name: 'Casa', month: 11, year: 2026 }], chegou: 'Casa', Tela: ListaLigada }],
+  ]
+  it.each(telas)('%s: falha, falha de novo e dá certo, sem perder o foco', async (_, { nome, carregando, ok, chegou, Tela }) => {
+    let recusar
+    axios.get
+      .mockImplementationOnce(() => Promise.reject(new Error('rede')))
+      .mockImplementationOnce(() => new Promise((_ok, erro) => { recusar = erro }))
+      .mockImplementationOnce(() => Promise.resolve({ data: ok }))
+    render(<Provider store={criarStore().store}><Tela /></Provider>)
+    await screen.findByRole('alert')
+
+    fireEvent.click(botao())
+    expect(screen.getByRole('status').textContent).toBe(carregando)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: nome }))
+
+    recusar(new Error('rede'))
+    await screen.findByRole('alert')
+    expect(document.activeElement).toBe(botao())
+
+    fireEvent.click(botao())
+    await screen.findByText(chegou)
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: nome }))
+    expect(axios.get).toHaveBeenCalledTimes(3)
+  })
+
+  it('a nova falha não puxa o foco de quem já foi para outro lugar', async () => {
+    let recusar
+    axios.get
+      .mockImplementationOnce(() => Promise.reject(new Error('rede')))
+      .mockImplementationOnce(() => new Promise((_ok, erro) => { recusar = erro }))
+    render(<><button>Outro lugar</button><Provider store={criarStore().store}><PainelLigado /></Provider></>)
+    await screen.findByRole('alert')
+    fireEvent.click(botao())
+    const outro = screen.getByRole('button', { name: 'Outro lugar' })
+    outro.focus()
+    recusar(new Error('rede'))
+    await screen.findByRole('alert')
+    expect(document.activeElement).toBe(outro)
   })
 })
 

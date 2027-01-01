@@ -8,6 +8,7 @@ import ContentHeader from '../common/template/ContentHeader'
 import Content from '../common/template/Content'
 import ValueBox from  '../common/widget/ValueBox'
 import Row from  '../common/layout/Row'
+import AreaComFalha from '../common/msg/AreaComFalha'
 import { consolidar, formatBRL, formatPercent } from '../common/format'
 
 /* Frase sobre a parte dos créditos que sobrou depois dos débitos */
@@ -38,16 +39,18 @@ export class Dashboard extends Component {
             <div> 
                 <ContentHeader title='Dashboard' small='Versão 1.0' />
                 <Content>
-                    {error && <p className='alert alert-warning' role='alert'>Não foi possível atualizar o resumo. Verifique a conexão.</p>}
-                    <Row> 
-                        <ValueBox cols='12 4' color='green' icon='bank'
-                            value={valorDoCartao(summary, error, credit)} text='Total de Créditos' />
-                        <ValueBox cols='12 4' color='red' icon='credit-card'
-                            value={valorDoCartao(summary, error, debt)} text='Total de Débitos' />
-                        <ValueBox cols='12 4' color='blue' icon='money'
-                            value={valorDoCartao(summary, error, saldo)} text='Valor Consolidado' />
-                    </Row> 
-                    {!error && <p className='lead' role='status'>{loading || !summary ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>}
+                    <AreaComFalha nome='Resumo' falhou={error} aoTentar={this.props.getSummary}
+                        aviso='Não foi possível atualizar o resumo. Verifique a conexão.'>
+                        <Row> 
+                            <ValueBox cols='12 4' color='green' icon='bank'
+                                value={valorDoCartao(summary, error, credit)} text='Total de Créditos' />
+                            <ValueBox cols='12 4' color='red' icon='credit-card'
+                                value={valorDoCartao(summary, error, debt)} text='Total de Débitos' />
+                            <ValueBox cols='12 4' color='blue' icon='money'
+                                value={valorDoCartao(summary, error, saldo)} text='Valor Consolidado' />
+                        </Row> 
+                        {!error && <p className='lead' role='status'>{loading || !summary ? 'Carregando o resumo…' : fraseTaxa(resumo)}</p>}
+                    </AreaComFalha>
                 </Content> 
             </div>
         )

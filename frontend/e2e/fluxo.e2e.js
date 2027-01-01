@@ -223,6 +223,53 @@ test('painel sem resposta não mostra R$ 0,00, nem carregando nem depois da falh
   await semViolacoes(page)
 })
 
+/* Uma tela que falha, tenta de novo pelo teclado, falha outra vez e dá certo; axe em cada falha (#55) */
+async function tentarDeNovo(page, { rota, regiao, aviso, carregando, abrir, chegou }) {
+  let soltar
+  let falha = true
+  let espera = Promise.resolve()
+  await page.route(rota, async r => {
+    await espera
+    await (falha ? r.abort() : r.continue())
+  })
+  const segurar = () => { espera = new Promise(r => { soltar = r }) }
+  const area = page.getByRole('region', { name: regiao, exact: true })
+  const alerta = area.getByRole('alert')
+  const botao = area.getByRole('button', { name: 'Tentar de novo' })
+  await abrir()
+  await expect(alerta).toHaveText(aviso)
+  await semViolacoes(page)
+
+  await botao.focus()
+  for (const proxima of ['falha', 'sucesso']) {
+    segurar()
+    falha = proxima === 'falha'
+    await page.keyboard.press('Enter')
+    await expect(area.getByRole('status')).toHaveText(carregando)
+    await expect(alerta).toHaveCount(0)
+    await expect(area).toBeFocused()
+    await semViolacoes(page)
+    soltar()
+    if (proxima === 'falha') await expect(botao).toBeFocused()
+  }
+  await expect(area.getByText(chegou)).toBeVisible()
+  await expect(alerta).toHaveCount(0)
+  await expect(area).toBeFocused()
+}
+
+test('painel e lista: "Tentar de novo" refaz o pedido, pelo teclado (#55)', async ({ page }) => {
+  await tentarDeNovo(page, {
+    rota: '**/billingCycles/summary', regiao: 'Resumo', carregando: 'Carregando o resumo…',
+    aviso: 'Não foi possível atualizar o resumo. Verifique a conexão.',
+    abrir: () => registrar(page, 'denovo'), chegou: 'Cadastre créditos para ver quanto sobra.',
+  })
+  await tentarDeNovo(page, {
+    rota: /\/billingCycles\?/, regiao: 'Lista de ciclos', carregando: 'Carregando ciclos…',
+    aviso: 'Não foi possível carregar os ciclos. Verifique a conexão.',
+    abrir: () => page.getByRole('link', { name: 'Ciclos de Pagamentos' }).click(), chegou: 'Nenhum ciclo cadastrado. Use a aba “Incluir”.',
+  })
+})
+
 test.describe('aviso com a animação normal (#35)', () => {
   /* Sem "reduzir movimento": a animação de entrada é a que a maioria das pessoas vê */
   test.use({ reducedMotion: 'no-preference' })

@@ -15,6 +15,7 @@ Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`c
 
 - O painel não mostra mais R$ 0,00 enquanto o resumo não chega nem quando o primeiro pedido falha ([#52](https://github.com/douglasabnovato/my-money-app/issues/52)). O aviso de falha ganhou contraste.
 - A tela de excluir não tem mais os botões de adicionar, duplicar e remover linha, que ali não faziam nada ([#53](https://github.com/douglasabnovato/my-money-app/issues/53)).
+- Quando o painel ou a lista de ciclos falha, o botão "Tentar de novo" refaz o pedido sem recarregar a página ([#55](https://github.com/douglasabnovato/my-money-app/issues/55)).
 
 **Ciclo de 18/11/2026** (na `main` desde 19/11/2026, pelo PR [#39](https://github.com/douglasabnovato/my-money-app/pull/39))
 
