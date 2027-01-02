@@ -89,4 +89,6 @@ div.redux-toastr .toastr .close-toastr { color: #fff; opacity: 1; }
 /* Com "reduzir movimento" no sistema, os avisos aparecem sem animação de 1 s; 1 ms mantém o animationend que o toastr usa para remover o aviso */
 @media (prefers-reduced-motion: reduce) {
     .redux-toastr .animated { animation-duration: 1ms !important; }
+    /* O menu lateral abre e fecha sem deslizar, e a página não desliza com ele (#63) */
+    .main-sidebar, .sidebar-open .main-sidebar, .content-wrapper, .main-footer, .main-header .navbar, .main-header .logo { transition: none; }
 }
