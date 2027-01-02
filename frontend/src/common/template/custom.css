@@ -36,6 +36,11 @@ button {
 .small-box .inner .small-box-valor { font-size: 30px; font-weight: bold; margin: 0 0 10px 0; white-space: nowrap; padding: 0; }
 /* "Carregando…" é mais largo que um valor: menor, cabe no cartão em tela de 768 px sem mudar a altura dele (#52) */
 .small-box-valor .carregando { font-size: 18px; }
+/* No celular, o menu fechado fica fora da tela: escondido também do Tab e do leitor de tela (#63). Ao fechar, só some depois de deslizar */
+@media (max-width: 767px) {
+    .main-sidebar { visibility: hidden; transition: transform .3s ease-in-out, visibility 0s .3s; }
+    .sidebar-open .main-sidebar { visibility: visible; transition-delay: 0s; }
+}
 .main-footer { position: static; }
 /* Contraste WCAG AA sobre o tema skin-blue do AdminLTE */
 .skin-blue .main-header .navbar { background-color: #245b82; }

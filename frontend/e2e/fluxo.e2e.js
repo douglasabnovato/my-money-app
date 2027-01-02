@@ -299,26 +299,29 @@ test('o contorno do foco se vê nos botões das telas, na barra de cima e no men
       const luz = cor => { const [r, g, b] = cor.match(/[\d.]+/g).slice(0, 3).map(v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05 }
       const [a, b] = [luz(s.outlineColor), luz(getComputedStyle(atras).backgroundColor)]
       const borda = el.closest('.sidebar-menu')?.getBoundingClientRect().right ?? innerWidth
-      return { visivel: el.matches(':focus-visible') && s.outlineStyle === 'solid' && Math.max(a, b) / Math.min(a, b) >= 3, cabe: el.getBoundingClientRect().right + parseFloat(s.outlineOffset) + 3 <= borda }
+      return { visivel: el.matches(':focus-visible') && s.outlineStyle === 'solid' && Math.max(a, b) / Math.min(a, b) >= 3, distancia: s.outlineOffset, cabe: el.getBoundingClientRect().right + parseFloat(s.outlineOffset) + 3 <= borda }
     })
   }
-  const ve = async (...alvos) => { for (const alvo of alvos) expect(await contorno(alvo), String(alvo)).toEqual({ visivel: true, cabe: true }) }
+  const ve = async (distancia, ...alvos) => { for (const alvo of alvos) expect(await contorno(alvo), String(alvo)).toEqual({ visivel: true, distancia, cabe: true }) }
+  /* Nas telas claras, 2 px para fora do botão. Na barra de cima e no menu, 4 px para dentro: por fora, a borda o cortaria (#61) */
+  const FORA = '2px'
+  const DENTRO = '-4px'
   const botao = name => page.getByRole('button', { name, exact: true })
 
   await page.goto('/')
-  await ve(botao('Entrar'))
+  await ve(FORA, botao('Entrar'))
   await registrar(page, 'contorno')
-  await ve(botao('Mostrar ou esconder o menu'), page.locator('.main-header .logo'), botao('Cadastro'), page.getByRole('link', { name: 'Dashboard' }))
+  await ve(DENTRO, botao('Mostrar ou esconder o menu'), page.locator('.main-header .logo'), botao('Cadastro'), page.getByRole('link', { name: 'Dashboard' }))
   const conta = page.locator('.navbar-custom-menu .dropdown-toggle')
-  await ve(conta)
+  await ve(DENTRO, conta)
   await conta.click()
-  await ve(botao('Sair'))
+  await ve(FORA, botao('Sair'))
   await conta.click()
 
   await page.getByRole('link', { name: 'Ciclos de Pagamentos' }).click()
   await page.getByRole('tab', { name: 'Incluir' }).click()
-  await ve(page.getByRole('tab', { name: 'Incluir' }), botao('Incluir'), botao('Cancelar'))
-  for (const nome of ['Adicionar linha após a 1', 'Duplicar linha 1', 'Remover linha 1']) await ve(botao(nome).first())
+  await ve(FORA, page.getByRole('tab', { name: 'Incluir' }), botao('Incluir'), botao('Cancelar'))
+  for (const nome of ['Adicionar linha após a 1', 'Duplicar linha 1', 'Remover linha 1']) await ve(FORA, botao(nome).first())
 })
 
 test.describe('aviso com a animação normal (#35)', () => {
@@ -405,6 +408,28 @@ test.describe('largura de celular (#31) @celular', () => {
     }
     await expect.poll(() => menuAberto(page)).toBe(false)
   }
+
+  test('o Tab não entra no menu fechado, e aberto passa por todos os itens (#63)', async ({ page }) => {
+    await registrar(page, 'tab')
+    /* Do botão do menu até o rodapé, os nomes de quem recebe o foco dentro do menu */
+    const noMenu = async () => {
+      await botaoMenu(page).focus()
+      const nomes = []
+      for (let i = 0; i < 15; i++) {
+        await page.keyboard.press('Tab')
+        const { nome, fim } = await page.evaluate(() => { const e = document.activeElement; return { nome: e.closest('.main-sidebar') ? e.textContent.trim() : '', fim: !!e.closest('footer') } })
+        if (nome) nomes.push(nome)
+        if (fim) return nomes
+      }
+      throw new Error('o Tab não chegou ao rodapé')
+    }
+    expect(await noMenu()).toEqual([])
+    await abrirMenu(page)
+    expect(await noMenu()).toEqual(['Dashboard', 'Cadastro', 'Ciclos de Pagamentos'])
+    await fecharMenu(page)
+    await expect(page.locator('.main-sidebar')).toBeHidden()
+    expect(await noMenu()).toEqual([])
+  })
 
   test('fluxo principal em 375 px, com o menu aberto pelo botão', async ({ page }) => {
     await registrar(page, 'celular')
