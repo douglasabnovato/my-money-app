@@ -15,7 +15,7 @@ Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`c
 
 - Quando a API responde sem os dados do resumo, o aviso diz "Não foi possível ler o resumo", sem culpar a conexão, e o contorno do foco fica afastado do botão "Tentar de novo" ([#59](https://github.com/douglasabnovato/my-money-app/issues/59)).
 - O contorno do foco aparece em todos os botões: fora deles nas telas claras, e em branco na barra de cima e no menu lateral ([#61](https://github.com/douglasabnovato/my-money-app/issues/61)).
-- No celular, o Tab não entra mais no menu lateral fechado ([#63](https://github.com/douglasabnovato/my-money-app/issues/63)).
+- No celular, o Tab não entra mais no menu lateral fechado ([#63](https://github.com/douglasabnovato/my-money-app/issues/63)). Escolher um item, ou usar o Voltar, fecha o menu e leva o foco ao título da página.
 
 **Em 01/01/2027**
 
