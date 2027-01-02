@@ -21,7 +21,7 @@ describe('format', () => {
 describe('reducers', () => {
   it('erro de rede no resumo mantém valores e sinaliza falha', () => {
     const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', error: true, payload: new Error('x') })
-    expect(state).toEqual({ summary: null, error: true, loading: false, requestId: 0 })
+    expect(state).toEqual({ summary: null, error: true, semDados: false, loading: false, requestId: 0 })
   })
   it('lista de ciclos carregada limpa o erro', () => {
     const state = billingReducer({ list: [], error: true }, { type: 'BILLING_CYCLES_FETCHED', payload: { data: [{ _id: '1' }] } })
@@ -50,13 +50,13 @@ describe('consolidado', () => {
     ['só com credit', { credit: 10 }], ['só com debt', { debt: 10 }], ['com debt nulo', { credit: 10, debt: null }],
   ])('resposta %s conta como falha e mantém o resumo anterior (#56)', (_, data) => {
     const chegou = { type: 'BILLING_SUMMARY_FETCHED', payload: { data } }
-    expect(dashboardReducer(undefined, chegou)).toEqual({ summary: null, error: true, loading: false, requestId: 0 })
+    expect(dashboardReducer(undefined, chegou)).toEqual({ summary: null, error: true, semDados: true, loading: false, requestId: 0 })
     const antes = { summary: { credit: 4000, debt: 1500.5 }, error: false, loading: true, requestId: 0 }
-    expect(dashboardReducer(antes, chegou)).toEqual({ ...antes, error: true, loading: false })
+    expect(dashboardReducer(antes, chegou)).toEqual({ ...antes, error: true, semDados: true, loading: false })
   })
   it('zero que vem da API continua valendo zero (#56)', () => {
     const state = dashboardReducer(undefined, { type: 'BILLING_SUMMARY_FETCHED', payload: { data: { credit: 0, debt: 0, balance: 0 } } })
-    expect(state).toEqual({ summary: { credit: 0, debt: 0 }, error: false, loading: false, requestId: 0 })
+    expect(state).toEqual({ summary: { credit: 0, debt: 0 }, error: false, semDados: false, loading: false, requestId: 0 })
   })
 })
 

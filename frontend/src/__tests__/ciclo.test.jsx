@@ -157,12 +157,15 @@ describe('valores dos cartões do painel (#52)', () => {
     expect(cartoes()).toEqual(antes)
   })
 
-  it('resposta sem dados: aviso de falha e cartões sem R$ 0,00 (#56)', async () => {
+  it('resposta sem dados: o aviso não fala em conexão, e os cartões ficam sem R$ 0,00 (#56, #59)', async () => {
     axios.get.mockImplementationOnce(() => Promise.resolve({ data: {} }))
     abrir(criarStore().store)
-    await screen.findByRole('alert')
+    expect((await screen.findByRole('alert')).textContent).toBe('Não foi possível ler o resumo. Tente de novo.')
     expect(cartoes()).toEqual(['—Valor indisponível', '—Valor indisponível', '—Valor indisponível'])
-    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+    /* A tentativa seguinte falha na rede: o aviso volta a falar em conexão */
+    falhar()
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('Não foi possível atualizar o resumo. Verifique a conexão.'))
   })
 
   it('zero de verdade aparece como R$ 0,00', async () => {

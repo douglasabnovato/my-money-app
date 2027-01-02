@@ -35,7 +35,7 @@ class AuthOrApp extends Component {
                         {checkFailed ? (
                             <div role="alert">
                                 <p>Não foi possível falar com o servidor. Seu acesso continua salvo.</p>
-                                <button type="button" className="btn btn-primary" onClick={() => this.conferir()}>Tentar de novo</button>
+                                <button type="button" className="btn btn-primary tentar-de-novo" onClick={() => this.conferir()}>Tentar de novo</button>
                             </div>
                         ) : <p role="status">Conferindo seu acesso… Pode levar até 1 minuto.</p>}
                     </div>
