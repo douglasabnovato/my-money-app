@@ -463,13 +463,22 @@ test.describe('largura de celular (#31) @celular', () => {
   })
 
   /* A página nova: menu fechado e escondido, tela na largura toda e foco no título, que o leitor de tela lê */
-  async function paginaNova(page, titulo) {
+  async function paginaNova(page, titulo, { teclado = false } = {}) {
     const h1 = page.getByRole('heading', { level: 1, name: titulo })
     await expect(h1).toBeVisible()
     expect.soft(await menuAberto(page), 'menu aberto').toBe(false)
     await expect.soft(page.locator('.main-sidebar'), 'menu escondido').toBeHidden()
     await expect.soft.poll(() => page.evaluate(() => { const { left, right } = document.querySelector('.content-wrapper').getBoundingClientRect(); return [left, right, document.querySelector('.main-header').getBoundingClientRect().top] }), 'largura toda, no alto da página').toEqual([0, 375, 0])
     await expect.soft(h1, 'foco no título').toBeFocused()
+    /* O contorno fica em volta do texto, e não da linha inteira, que parecia um campo para escrever */
+    const contorno = await h1.evaluate(el => {
+      const texto = document.createRange()
+      texto.selectNodeContents(el)
+      const { left, right, bottom } = el.getBoundingClientRect()
+      return { sobra: Math.round(right - texto.getBoundingClientRect().right), cabe: left >= 7 && right <= innerWidth - 7, longeDoConteudo: document.querySelector('.content').firstElementChild.getBoundingClientRect().top - bottom >= 7, distancia: getComputedStyle(el).outlineOffset, visivel: el.matches(':focus-visible') }
+    })
+    expect.soft(contorno, 'contorno do título').toMatchObject({ sobra: 0, cabe: true, longeDoConteudo: true })
+    if (teclado) expect.soft(contorno, 'contorno do título, pelo teclado').toMatchObject({ distancia: '4px', visivel: true })
     await semRolagemLateral(page)
   }
 
@@ -485,7 +494,7 @@ test.describe('largura de celular (#31) @celular', () => {
       await abrirMenu(page)
       await item('Dashboard').focus()
       await page.keyboard.press('Enter')
-      await paginaNova(page, /Dashboard/)
+      await paginaNova(page, /Dashboard/, { teclado: true })
       /* O item da página em que a pessoa já está */
       await abrirMenu(page)
       await item('Dashboard').click()
