@@ -375,6 +375,23 @@ test.describe('aviso com a animação normal (#35)', () => {
   })
 })
 
+test('no computador, escolher um item não muda o menu nem o foco', async ({ page }) => {
+  await registrar(page, 'computador')
+  const item = page.getByRole('complementary', { name: 'Menu principal' }).getByRole('link', { name: 'Ciclos de Pagamentos' })
+  const larguraDoMenu = () => page.locator('.main-sidebar').evaluate(el => el.getBoundingClientRect().width)
+  const antes = await larguraDoMenu()
+  await item.click()
+  await expect(page.getByRole('heading', { level: 1, name: /Ciclos de Pagamentos/ })).toBeVisible()
+  await expect(item).toBeFocused()
+  expect(await larguraDoMenu()).toBe(antes)
+  /* Recolhido, continua recolhido */
+  await page.getByRole('button', { name: 'Mostrar ou esconder o menu' }).click()
+  await page.goBack()
+  await expect(page.getByRole('heading', { level: 1, name: /Dashboard/ })).toBeVisible()
+  expect(await page.evaluate(() => document.body.classList.contains('sidebar-collapse'))).toBe(true)
+  await expect(page.getByRole('button', { name: 'Mostrar ou esconder o menu' })).toBeFocused()
+})
+
 test.describe('largura de celular (#31) @celular', () => {
   /* Sem rolagem lateral com o menu fechado: nem a página nem a moldura do AdminLTE (.wrapper, que esconde o excesso) passam da janela */
   async function semRolagemLateral(page) {
@@ -392,7 +409,7 @@ test.describe('largura de celular (#31) @celular', () => {
   const menuAberto = page => page.evaluate(() => document.body.classList.contains('sidebar-open'))
   const botaoMenu = page => page.getByRole('button', { name: 'Mostrar ou esconder o menu' })
 
-  /* Abre o menu lateral pelo botão (o AdminLTE o mantém aberto depois de navegar) */
+  /* Abre o menu lateral pelo botão */
   async function abrirMenu(page) {
     if (!(await menuAberto(page))) await botaoMenu(page).click()
     const link = page.getByRole('complementary', { name: 'Menu principal' }).getByRole('link', { name: 'Dashboard' })
@@ -443,6 +460,54 @@ test.describe('largura de celular (#31) @celular', () => {
       return { foco: document.activeElement === b, direita: menu.getBoundingClientRect().right, visivel: getComputedStyle(menu).visibility, pagina: document.querySelector('.content-wrapper').getBoundingClientRect().left }
     })
     expect(fechado).toEqual({ foco: true, direita: 0, visivel: 'hidden', pagina: 0 })
+  })
+
+  /* A página nova: menu fechado e escondido, tela na largura toda e foco no título, que o leitor de tela lê */
+  async function paginaNova(page, titulo) {
+    const h1 = page.getByRole('heading', { level: 1, name: titulo })
+    await expect(h1).toBeVisible()
+    expect.soft(await menuAberto(page), 'menu aberto').toBe(false)
+    await expect.soft(page.locator('.main-sidebar'), 'menu escondido').toBeHidden()
+    await expect.soft.poll(() => page.evaluate(() => { const { left, right } = document.querySelector('.content-wrapper').getBoundingClientRect(); return [left, right, document.querySelector('.main-header').getBoundingClientRect().top] }), 'largura toda, no alto da página').toEqual([0, 375, 0])
+    await expect.soft(h1, 'foco no título').toBeFocused()
+    await semRolagemLateral(page)
+  }
+
+  for (const movimento of ['reduce', 'no-preference']) {
+    test(`escolher um item fecha o menu e leva o foco ao título (movimento: ${movimento})`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: movimento })
+      await registrar(page, 'escolher')
+      const item = name => page.getByRole('complementary', { name: 'Menu principal' }).getByRole('link', { name })
+      await abrirMenu(page)
+      await item('Ciclos de Pagamentos').click()
+      await paginaNova(page, /Ciclos de Pagamentos/)
+      /* Pelo teclado */
+      await abrirMenu(page)
+      await item('Dashboard').focus()
+      await page.keyboard.press('Enter')
+      await paginaNova(page, /Dashboard/)
+      /* O item da página em que a pessoa já está */
+      await abrirMenu(page)
+      await item('Dashboard').click()
+      await paginaNova(page, /Dashboard/)
+      /* Tela baixa, com a página rolada: a nova começa do alto */
+      await page.setViewportSize({ width: 375, height: 400 })
+      await abrirMenu(page)
+      await page.mouse.move(300, 300)
+      await page.mouse.wheel(0, 120)
+      await expect.poll(() => page.locator('.main-header').evaluate(el => el.getBoundingClientRect().top)).toBeLessThan(-20)
+      await item('Ciclos de Pagamentos').evaluate(a => a.click())
+      await paginaNova(page, /Ciclos de Pagamentos/)
+    })
+  }
+
+  test('o Voltar do navegador com o menu aberto mostra a página anterior inteira', async ({ page }) => {
+    await registrar(page, 'voltar')
+    await page.goto('/#/billingCycles')
+    await expect(page.getByRole('heading', { level: 1, name: /Ciclos de Pagamentos/ })).toBeVisible()
+    await abrirMenu(page)
+    await page.goBack()
+    await paginaNova(page, /Dashboard/)
   })
 
   test('fluxo principal em 375 px, com o menu aberto pelo botão', async ({ page }) => {
