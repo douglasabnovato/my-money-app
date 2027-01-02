@@ -11,6 +11,10 @@ Sem link publicado: em 31/12/2026, `my-money-web.onrender.com` respondeu 404 (`c
 - Avisos com contraste também na saída ([#40](https://github.com/douglasabnovato/my-money-app/issues/40), PR [#48](https://github.com/douglasabnovato/my-money-app/pull/48)).
 - Alertas do Dependabot: 0 abertos em 31/12/2026 ([#29](https://github.com/douglasabnovato/my-money-app/issues/29), PR [#50](https://github.com/douglasabnovato/my-money-app/pull/50)).
 
+**Em 02/01/2027**
+
+- Quando a API responde sem os dados do resumo, o aviso diz "Não foi possível ler o resumo", sem culpar a conexão, e o contorno do foco fica afastado do botão "Tentar de novo" ([#59](https://github.com/douglasabnovato/my-money-app/issues/59)).
+
 **Em 01/01/2027**
 
 - O painel não mostra mais R$ 0,00 enquanto o resumo não chega nem quando o primeiro pedido falha ([#52](https://github.com/douglasabnovato/my-money-app/issues/52)). O aviso de falha ganhou contraste.

@@ -270,6 +270,22 @@ test('painel e lista: "Tentar de novo" refaz o pedido, pelo teclado (#55)', asyn
   })
 })
 
+test('resposta sem dados: o aviso não fala em conexão, e o contorno do foco fica a 4 px do botão (#59)', async ({ page }) => {
+  /* A resposta é a da API, com o corpo trocado */
+  await page.route('**/billingCycles/summary', async r => r.fulfill({ response: await r.fetch(), json: {} }), { times: 1 })
+  await registrar(page, 'semdados')
+  const area = page.getByRole('region', { name: 'Resumo', exact: true })
+  await expect(area.getByRole('alert')).toHaveText('Não foi possível ler o resumo. Tente de novo.')
+  await semViolacoes(page)
+
+  const botao = area.getByRole('button', { name: 'Tentar de novo' })
+  await page.keyboard.press('Tab')
+  await botao.focus()
+  expect(await botao.evaluate(b => { const e = getComputedStyle(b); return [e.outlineStyle, e.outlineWidth, e.outlineOffset] })).toEqual(['solid', '3px', '4px'])
+  await page.keyboard.press('Enter')
+  await expect(area.getByText('Cadastre créditos para ver quanto sobra.')).toBeVisible()
+})
+
 test.describe('aviso com a animação normal (#35)', () => {
   /* Sem "reduzir movimento": a animação de entrada é a que a maioria das pessoas vê */
   test.use({ reducedMotion: 'no-preference' })

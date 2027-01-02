@@ -32,7 +32,7 @@ export class Dashboard extends Component {
     }
 
     render() {
-        const { error, loading, summary } = this.props
+        const { error, semDados, loading, summary } = this.props
         const resumo = consolidar(summary)
         const { credit, debt, saldo } = resumo
         return (
@@ -40,7 +40,7 @@ export class Dashboard extends Component {
                 <ContentHeader title='Dashboard' small='Versão 1.0' />
                 <Content>
                     <AreaComFalha nome='Resumo' falhou={error} aoTentar={this.props.getSummary}
-                        aviso='Não foi possível atualizar o resumo. Verifique a conexão.'>
+                        aviso={semDados ? 'Não foi possível ler o resumo. Tente de novo.' : 'Não foi possível atualizar o resumo. Verifique a conexão.'}>
                         <Row> 
                             <ValueBox cols='12 4' color='green' icon='bank'
                                 value={valorDoCartao(summary, error, credit)} text='Total de Créditos' />
@@ -57,7 +57,7 @@ export class Dashboard extends Component {
     }
 }
 
-const mapStateToProps = state => ({ summary: state.dashboard.summary, error: state.dashboard.error, loading: state.dashboard.loading })
+const mapStateToProps = state => ({ summary: state.dashboard.summary, error: state.dashboard.error, semDados: state.dashboard.semDados, loading: state.dashboard.loading })
 const mapDispatchToProps = dispatch => bindActionCreators({getSummary}, dispatch)
 
 export default connect(mapStateToProps, mapDispatchToProps)(Dashboard)
