@@ -474,7 +474,7 @@ test.describe('largura de celular (#31) @celular', () => {
   }
 
   for (const movimento of ['reduce', 'no-preference']) {
-    test(`escolher um item fecha o menu e leva o foco ao título (movimento: ${movimento})`, async ({ page }) => {
+    test(`escolher um item fecha o menu e leva o foco ao título (#66, movimento: ${movimento})`, async ({ page }) => {
       await page.emulateMedia({ reducedMotion: movimento })
       await registrar(page, 'escolher')
       const item = name => page.getByRole('complementary', { name: 'Menu principal' }).getByRole('link', { name })
@@ -501,7 +501,45 @@ test.describe('largura de celular (#31) @celular', () => {
     })
   }
 
-  test('o Voltar do navegador com o menu aberto mostra a página anterior inteira', async ({ page }) => {
+  test('Esc fecha o menu e devolve o foco ao botão (#66)', async ({ page }) => {
+    await registrar(page, 'esc')
+    await abrirMenu(page)
+    await page.getByRole('link', { name: 'Ciclos de Pagamentos' }).focus()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.main-sidebar')).toBeHidden()
+    await expect(botaoMenu(page)).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: /Dashboard/ })).toBeVisible()
+    /* Com o menu da conta também aberto, o Esc fecha um de cada vez */
+    await abrirMenu(page)
+    const conta = page.locator('.navbar-custom-menu .dropdown-toggle')
+    await conta.click()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeHidden()
+    expect(await menuAberto(page)).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.main-sidebar')).toBeHidden()
+    await expect(botaoMenu(page)).toBeFocused()
+  })
+
+  test.describe('com toque', () => {
+    test.use({ hasTouch: true, isMobile: true })
+
+    test('fechado pelo toque, o botão do menu volta ao normal (#66)', async ({ page }) => {
+      await registrar(page, 'toque')
+      /* A cor final, sem esperar a transição */
+      const aparencia = () => botaoMenu(page).evaluate(el => { el.getAnimations().forEach(a => a.finish()); const s = getComputedStyle(el); return [s.backgroundColor, s.textDecorationLine] })
+      const antes = await aparencia()
+      await botaoMenu(page).tap()
+      await expect(page.locator('.main-sidebar')).toBeVisible()
+      await botaoMenu(page).tap()
+      await expect(page.locator('.main-sidebar')).toBeHidden()
+      /* O "mouse em cima" que o navegador mantém depois do toque */
+      await expect.poll(() => botaoMenu(page).evaluate(el => el.matches(':hover'))).toBe(true)
+      expect(await aparencia()).toEqual(antes)
+    })
+  })
+
+  test('o Voltar do navegador com o menu aberto mostra a página anterior inteira (#66)', async ({ page }) => {
     await registrar(page, 'voltar')
     await page.goto('/#/billingCycles')
     await expect(page.getByRole('heading', { level: 1, name: /Ciclos de Pagamentos/ })).toBeVisible()

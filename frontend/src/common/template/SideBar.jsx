@@ -13,10 +13,22 @@ function mostrarPagina() {
     document.querySelector('.main-header')?.scrollIntoView()
 }
 
+/* Esc fecha o menu do celular e devolve o foco ao botão. O menu da conta tem o próprio Esc */
+function fecharComEsc(e) {
+    if (e.key !== 'Escape' || !document.body.classList.contains('sidebar-open') || e.target.closest?.('.navbar-custom-menu .open')) return
+    document.body.classList.remove('sidebar-open')
+    document.querySelector('.sidebar-toggle')?.focus()
+}
+
 export default () => {
     const { pathname } = useLocation()
     /* Vale para o item do menu e para o Voltar do navegador */
     useEffect(mostrarPagina, [pathname])
+    /* Na captura, antes do React: depois dele, o menu da conta já teria fechado, e o mesmo Esc fecharia os dois */
+    useEffect(() => {
+        document.addEventListener('keydown', fecharComEsc, true)
+        return () => document.removeEventListener('keydown', fecharComEsc, true)
+    }, [])
     /* O item da página atual não troca a rota */
     const aoEscolher = e => {
         if (e.target.closest('a')?.getAttribute('href') === `#${pathname}`) mostrarPagina()
