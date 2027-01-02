@@ -3,10 +3,12 @@ import React from 'react'
 import Navbar from './NavBar'
 
 /* Alterna a classe do AdminLTE que recolhe/abre o menu lateral */
-function toggleSidebar() {
+function toggleSidebar(e) {
     const body = document.body
     const mobile = window.innerWidth < 768
     body.classList.toggle(mobile ? 'sidebar-open' : 'sidebar-collapse')
+    /* O Safari não dá o foco ao botão clicado: ele ficaria num item do menu que acabou de sumir (#63) */
+    e.currentTarget.focus()
 }
 
 export default () => (

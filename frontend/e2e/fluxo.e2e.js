@@ -431,6 +431,20 @@ test.describe('largura de celular (#31) @celular', () => {
     expect(await noMenu()).toEqual([])
   })
 
+  test('ao fechar o menu, o foco volta ao botão; com "reduzir movimento", nada desliza (#63)', async ({ page }) => {
+    await registrar(page, 'fechar')
+    await abrirMenu(page)
+    await page.getByRole('link', { name: 'Dashboard' }).focus()
+    /* O clique pelo código não dá o foco ao botão, como no Safari. Um quadro depois, o menu já está no lugar final */
+    const fechado = await botaoMenu(page).evaluate(async b => {
+      b.click()
+      await new Promise(f => requestAnimationFrame(() => requestAnimationFrame(f)))
+      const menu = document.querySelector('.main-sidebar')
+      return { foco: document.activeElement === b, direita: menu.getBoundingClientRect().right, visivel: getComputedStyle(menu).visibility, pagina: document.querySelector('.content-wrapper').getBoundingClientRect().left }
+    })
+    expect(fechado).toEqual({ foco: true, direita: 0, visivel: 'hidden', pagina: 0 })
+  })
+
   test('fluxo principal em 375 px, com o menu aberto pelo botão', async ({ page }) => {
     await registrar(page, 'celular')
     expect(page.viewportSize().width).toBe(375)
