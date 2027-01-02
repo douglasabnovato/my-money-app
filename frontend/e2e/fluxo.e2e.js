@@ -286,6 +286,41 @@ test('resposta sem dados: o aviso não fala em conexão, e o contorno do foco fi
   await expect(area.getByText('Cadastre créditos para ver quanto sobra.')).toBeVisible()
 })
 
+/* O anel só vale se contrasta (3:1) com o que está em volta dele: a cor do próprio botão, se fica por dentro, ou a do fundo, se fica por fora */
+test('o contorno do foco se vê nos botões das telas, na barra de cima e no menu lateral', async ({ page }) => {
+  const contorno = async alvo => {
+    await page.keyboard.press('Shift')
+    await alvo.focus()
+    return alvo.evaluate(el => {
+      const s = getComputedStyle(el)
+      const fora = parseFloat(s.outlineOffset) >= 0
+      let atras = fora ? el.parentElement : el
+      while (/, 0\)$/.test(getComputedStyle(atras).backgroundColor)) atras = atras.parentElement
+      const luz = cor => { const [r, g, b] = cor.match(/[\d.]+/g).slice(0, 3).map(v => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05 }
+      const [a, b] = [luz(s.outlineColor), luz(getComputedStyle(atras).backgroundColor)]
+      const borda = el.closest('.sidebar-menu')?.getBoundingClientRect().right ?? innerWidth
+      return { visivel: el.matches(':focus-visible') && s.outlineStyle === 'solid' && Math.max(a, b) / Math.min(a, b) >= 3, cabe: el.getBoundingClientRect().right + parseFloat(s.outlineOffset) + 3 <= borda }
+    })
+  }
+  const ve = async (...alvos) => { for (const alvo of alvos) expect(await contorno(alvo), String(alvo)).toEqual({ visivel: true, cabe: true }) }
+  const botao = name => page.getByRole('button', { name, exact: true })
+
+  await page.goto('/')
+  await ve(botao('Entrar'))
+  await registrar(page, 'contorno')
+  await ve(botao('Mostrar ou esconder o menu'), page.locator('.main-header .logo'), botao('Cadastro'), page.getByRole('link', { name: 'Dashboard' }))
+  const conta = page.locator('.navbar-custom-menu .dropdown-toggle')
+  await ve(conta)
+  await conta.click()
+  await ve(botao('Sair'))
+  await conta.click()
+
+  await page.getByRole('link', { name: 'Ciclos de Pagamentos' }).click()
+  await page.getByRole('tab', { name: 'Incluir' }).click()
+  await ve(page.getByRole('tab', { name: 'Incluir' }), botao('Incluir'), botao('Cancelar'))
+  for (const nome of ['Adicionar linha após a 1', 'Duplicar linha 1', 'Remover linha 1']) await ve(botao(nome).first())
+})
+
 test.describe('aviso com a animação normal (#35)', () => {
   /* Sem "reduzir movimento": a animação de entrada é a que a maioria das pessoas vê */
   test.use({ reducedMotion: 'no-preference' })
