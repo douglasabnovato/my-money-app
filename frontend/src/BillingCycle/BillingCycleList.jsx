@@ -31,10 +31,10 @@ export class BillingCycleList extends Component {
     }
 
     render() {
-        const { list = [], error, loading } = this.props
+        const { list = [], error, semDados, loading } = this.props
         return (
             <AreaComFalha nome='Lista de ciclos' falhou={error} aoTentar={this.props.getList}
-                aviso='Não foi possível carregar os ciclos. Verifique a conexão.'>
+                aviso={semDados ? 'Não foi possível ler os ciclos. Tente de novo.' : 'Não foi possível carregar os ciclos. Verifique a conexão.'}>
                 {loading && <p className='text-muted' role='status'>Carregando ciclos…</p>}
                 {!loading && !error && list.length === 0 && <p className='text-muted'>Nenhum ciclo cadastrado. Use a aba “Incluir”.</p>}
                 {list.length >= LIST_LIMIT && <p className='text-muted'>Mostrando os {LIST_LIMIT} ciclos mais recentes. O painel soma todos.</p>}
@@ -56,7 +56,7 @@ export class BillingCycleList extends Component {
     }
 }
 
-const mapStateToProps = state => ({ list: state.billingCycle.list, error: state.billingCycle.error, loading: state.billingCycle.loading })
+const mapStateToProps = state => ({ list: state.billingCycle.list, error: state.billingCycle.error, semDados: state.billingCycle.semDados, loading: state.billingCycle.loading })
 const mapDispatchToProps = dispatch => bindActionCreators({getList, showUpdate, showDelete}, dispatch)
 
 export default connect(mapStateToProps, mapDispatchToProps)(BillingCycleList)
