@@ -93,10 +93,10 @@ describe('carregamento, vazio e erro', () => {
     expect(d.loading).toBe(true)
     d = dashboardReducer(d, { type: 'BILLING_SUMMARY_FETCHED', error: true, payload: new Error('x') })
     expect(d).toMatchObject({ loading: false, error: true })
-    let b = billingReducer({ list: [], error: true, loading: false }, { type: 'BILLING_CYCLES_REQUESTED' })
-    expect(b).toMatchObject({ loading: true, error: false })
-    b = billingReducer(b, { type: 'BILLING_CYCLES_FETCHED', payload: { data: null } })
-    expect(b).toEqual({ list: [], error: false, loading: false })
+    let b = billingReducer({ list: [], error: true, semDados: false, loading: false }, { type: 'BILLING_CYCLES_REQUESTED' })
+    expect(b).toMatchObject({ loading: true, error: false, semDados: false })
+    b = billingReducer(b, { type: 'BILLING_CYCLES_FETCHED', payload: { data: [] } })
+    expect(b).toEqual({ list: [], error: false, semDados: false, loading: false })
   })
 
   it('as ações pedem carregamento antes da resposta', () => {
@@ -173,6 +173,30 @@ describe('valores dos cartões do painel (#52)', () => {
     abrir(criarStore().store)
     await waitFor(() => cartoes().forEach(c => expect(c).toMatch(ZERO)))
     expect(screen.getByRole('status').textContent).toBe('Cadastre créditos para ver quanto sobra.')
+  })
+})
+
+describe('lista de ciclos sem lista na resposta (#58)', () => {
+  const abrir = store => render(<Provider store={store}><ListaLigada /></Provider>)
+
+  it.each([null, {}, 'erro'])('resposta 200 sem lista (%j) vira falha com botão "Tentar de novo", sem dizer vazio', async payload => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: payload }))
+    abrir(criarStore().store)
+    expect((await screen.findByRole('alert')).textContent).toBe('Não foi possível ler os ciclos. Tente de novo.')
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeTruthy()
+    expect(screen.queryByText(/Nenhum ciclo cadastrado/)).toBeNull()
+
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: [{ _id: '1', name: 'Casa', month: 12, year: 2026 }] }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(await screen.findByText('Casa')).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('lista vazia de verdade continua dizendo "Nenhum ciclo cadastrado"', async () => {
+    axios.get.mockImplementationOnce(() => Promise.resolve({ data: [] }))
+    abrir(criarStore().store)
+    expect(await screen.findByText(/Nenhum ciclo cadastrado/)).toBeTruthy()
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 })
 
